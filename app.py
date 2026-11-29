@@ -223,6 +223,62 @@ def ana_sayfa():
     return yanit
 
 
+@app.route('/arena')
+def arena_sayfasi():
+    yanit = send_file(os.path.join(KLASOR, 'arena.html'))
+    yanit.headers['Cache-Control'] = 'no-cache'
+    return yanit
+
+
+# =====================================================================
+# Arena: botlara karşı hayatta kalma (oyun tarayıcıda çalışır, sunucu sonucu ve kupaları saklar)
+# =====================================================================
+ARENA_KAHRAMANLAR = ('kivilcim', 'sahin', 'volkan', 'kaya')
+ARENA_ZORLUK_CARPAN = {'kolay': 0.5, 'orta': 1.0, 'zor': 1.5}
+ARENA_KUPA = {1: 10, 2: 8, 3: 6, 4: 4, 5: 2, 6: 0, 7: -1, 8: -2, 9: -3, 10: -4}
+
+
+def arena_kupa_degisimi(sira, zorluk):
+    taban = ARENA_KUPA[sira]
+    return round(taban * ARENA_ZORLUK_CARPAN[zorluk]) if taban > 0 else taban
+
+
+@app.route('/api/arena/sonuc', methods=['POST'])
+def api_arena_sonuc():
+    v = veri()
+    try:
+        sira = int(v.get('sira'))
+        oldurme = int(v.get('oldurme') or 0)
+        sure = float(v.get('sure') or 0)
+    except (TypeError, ValueError):
+        return hata('Geçersiz sonuç')
+    kahraman, zorluk = v.get('kahraman'), v.get('zorluk')
+    if sira not in ARENA_KUPA or not 0 <= oldurme <= 9 or not 0 <= sure <= 1200 \
+            or kahraman not in ARENA_KAHRAMANLAR or zorluk not in ARENA_ZORLUK_CARPAN:
+        return hata('Geçersiz sonuç')
+    if sira <= 3 and sure < 25:            # bu kadar kısa sürede ilk üçe girilemez
+        return hata('Geçersiz sonuç')
+    degisim = arena_kupa_degisimi(sira, zorluk)
+    k = aktif_kullanici()
+    if not k:
+        return tamam(kaydedildi=False, kupa_degisim=degisim)
+    if cok_sik_mi(('arena', k['id']), 1, 15):
+        return hata('Çok sık sonuç gönderildi')
+    kupa, gercek = depo.arena_sonuc_ekle(k['id'], kahraman, zorluk, sira, oldurme, round(sure, 1), degisim)
+    olay('arena', f'{sira}. sıra, {oldurme} leş, {kahraman}/{zorluk}', kullanici=k)
+    return tamam(kaydedildi=True, kupa=kupa, kupa_degisim=gercek)
+
+
+@app.route('/api/arena/liderlik')
+def api_arena_liderlik():
+    k = aktif_kullanici()
+    ben = None
+    if k:
+        ben = {'ad': k['ad'], 'avatar': k.get('avatar'), 'kupa': k.get('arena_kupa') or 0,
+               'mac': k.get('arena_mac') or 0, 'birinci': k.get('arena_birinci') or 0}
+    return tamam(liste=depo.arena_liderlik(), ben=ben)
+
+
 # =====================================================================
 # Hesaplar
 # =====================================================================

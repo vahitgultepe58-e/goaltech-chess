@@ -260,5 +260,43 @@ class SifreVeEposta(unittest.TestCase):
         self.assertTrue(Istemci('G3').post('/api/giris', {'ad': 'Kaybeden', 'sifre': r['sifre']})['success'])
 
 
+class Arena(unittest.TestCase):
+    def test_sayfa(self):
+        r = A.app.test_client().get('/arena')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b'GOALTECH', r.data)
+
+    def test_misafir_kaydedilmez(self):
+        r = Istemci('AR0').post('/api/arena/sonuc', {'sira': 3, 'oldurme': 2, 'sure': 90, 'kahraman': 'sahin', 'zorluk': 'orta'})
+        self.assertTrue(r['success'])
+        self.assertFalse(r['kaydedildi'])
+        self.assertEqual(r['kupa_degisim'], 6)
+
+    def test_kupa_ve_siralama(self):
+        a = Istemci('AR1')
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)      # diğer testlerin kayıt sınırını etkilemesin
+        self.assertTrue(a.post('/api/kayit', {'ad': 'ArenaCi', 'sifre': 'gizliSifre123'})['success'])
+        r = a.post('/api/arena/sonuc', {'sira': 1, 'oldurme': 4, 'sure': 120, 'kahraman': 'kaya', 'zorluk': 'zor'})
+        self.assertTrue(r['kaydedildi'])
+        self.assertEqual(r['kupa'], 15)                      # 10 × 1.5
+        # çok sık gönderim reddedilir
+        self.assertFalse(a.post('/api/arena/sonuc', {'sira': 2, 'oldurme': 0, 'sure': 100, 'kahraman': 'kaya', 'zorluk': 'orta'})['success'])
+        depo_sinir = A._sinirlar.pop(('arena', depo.kullanici_ad_ile('ArenaCi')['id']))
+        self.assertTrue(depo_sinir)
+        # kupa 0'ın altına inmez
+        r = a.post('/api/arena/sonuc', {'sira': 10, 'oldurme': 0, 'sure': 10, 'kahraman': 'kaya', 'zorluk': 'kolay'})
+        self.assertEqual(r['kupa'], 11)
+        l = a.get('/api/arena/liderlik')
+        self.assertEqual(l['liste'][0]['ad'], 'ArenaCi')
+        self.assertEqual(l['ben']['kupa'], 11)
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+
+    def test_gecersiz_sonuc(self):
+        c = Istemci('AR2')
+        for govde in ({'sira': 0, 'kahraman': 'kaya', 'zorluk': 'orta'}, {'sira': 1, 'sure': 5, 'kahraman': 'kaya', 'zorluk': 'orta'},
+                      {'sira': 2, 'sure': 90, 'kahraman': 'yok', 'zorluk': 'orta'}, {'sira': 'x'}):
+            self.assertFalse(c.post('/api/arena/sonuc', govde)['success'])
+
+
 if __name__ == '__main__':
     unittest.main()

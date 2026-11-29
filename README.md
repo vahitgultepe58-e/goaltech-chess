@@ -15,6 +15,21 @@ arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.
 - **Teslim ol, beraberlik teklifi, hamle listesi (SAN), ses, tahtayı çevirme**
 - **Gerçek zamanlı:** sunucu destekliyorsa WebSocket, desteklemiyorsa otomatik yoklama
 
+## Goaltech Arena (hayatta kalma)
+
+`/arena` adresinde, yukarıdan bakışlı bir hayatta kalma oyunu: sen ve 9 bot, tek kazanan.
+
+- **4 kahraman:** Kıvılcım (saçma tüfeği), Şahin (keskin nişancı), Volkan (duvar arkasına bomba), Kaya (tank)
+- Her kahramanın **süper** yeteneği var; rakiplere isabet ettikçe dolar
+- **Sandıklar** kırılınca **güç kristali** düşer (+%10 can ve hasar), ölen savaşçı kristallerini bırakır
+- **Zehir bulutu** 25. saniyeden itibaren kenarlardan daralır
+- **Çalılar** içindekileri gizler; ateş edince görünür olursun
+- Bot zorluğu: Kolay / Orta / Zor
+- Klavye + fare (WASD, sol tık, boşluk) ve telefonda çift joystick (sol: hareket, sağ: sürükle-bırak nişan / dokun otomatik nişan)
+- Giriş yapmış oyuncuların **kupaları** sunucuda saklanır, sıralama tablosu vardır
+
+Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca maç sonucunu ve kupaları kaydeder, bu yüzden PythonAnywhere'de sorunsuz çalışır.
+
 ## Dosyalar
 
 | Dosya | İçerik |
@@ -27,6 +42,7 @@ arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.
 | `eposta.py` | E-posta gönderimi |
 | `yonetim.html` | Yönetim paneli |
 | `index.html` | Arayüz |
+| `arena.html` | Arena oyunu (canvas, botlar) |
 | `tests/` | Otomatik testler |
 
 ## Yerelde çalıştırma
@@ -46,7 +62,7 @@ python -m unittest discover -s tests -v
 
 ## PythonAnywhere'de yayınlama
 
-1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html` ve `yonetim.html` dosyalarını **aynı klasöre** yükleyin.
+1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html`, `arena.html` ve `yonetim.html` dosyalarını **aynı klasöre** yükleyin.
 2. **Web** sekmesindeki WSGI dosyasında uygulamanın `from app import app as application` şeklinde yüklendiğinden emin olun.
 3. **Reload** düğmesine basın.
 
