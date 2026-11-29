@@ -260,42 +260,45 @@ class SifreVeEposta(unittest.TestCase):
         self.assertTrue(Istemci('G3').post('/api/giris', {'ad': 'Kaybeden', 'sifre': r['sifre']})['success'])
 
 
-class Arena(unittest.TestCase):
+class ZombiGecesi(unittest.TestCase):
     def test_sayfa(self):
-        r = A.app.test_client().get('/arena')
+        c = A.app.test_client()
+        r = c.get('/zombi')
         self.assertEqual(r.status_code, 200)
-        self.assertIn(b'GOALTECH', r.data)
+        self.assertIn('ZOMBİ'.encode(), r.data)
+        self.assertEqual(c.get('/arena').status_code, 302)
 
     def test_misafir_kaydedilmez(self):
-        r = Istemci('AR0').post('/api/arena/sonuc', {'sira': 3, 'oldurme': 2, 'sure': 90, 'kahraman': 'sahin', 'zorluk': 'orta'})
+        r = Istemci('ZM0').post('/api/zombi/sonuc', {'dalga': 3, 'oldurme': 20, 'sure': 150, 'zorluk': 'orta'})
         self.assertTrue(r['success'])
         self.assertFalse(r['kaydedildi'])
-        self.assertEqual(r['kupa_degisim'], 6)
+        self.assertEqual(r['puan'], 400)                      # 20×10 + 2×100
 
-    def test_kupa_ve_siralama(self):
-        a = Istemci('AR1')
-        A._sinirlar.pop(('kayit', '127.0.0.1'), None)      # diğer testlerin kayıt sınırını etkilemesin
-        self.assertTrue(a.post('/api/kayit', {'ad': 'ArenaCi', 'sifre': 'gizliSifre123'})['success'])
-        r = a.post('/api/arena/sonuc', {'sira': 1, 'oldurme': 4, 'sure': 120, 'kahraman': 'kaya', 'zorluk': 'zor'})
-        self.assertTrue(r['kaydedildi'])
-        self.assertEqual(r['kupa'], 15)                      # 10 × 1.5
-        # çok sık gönderim reddedilir
-        self.assertFalse(a.post('/api/arena/sonuc', {'sira': 2, 'oldurme': 0, 'sure': 100, 'kahraman': 'kaya', 'zorluk': 'orta'})['success'])
-        depo_sinir = A._sinirlar.pop(('arena', depo.kullanici_ad_ile('ArenaCi')['id']))
-        self.assertTrue(depo_sinir)
-        # kupa 0'ın altına inmez
-        r = a.post('/api/arena/sonuc', {'sira': 10, 'oldurme': 0, 'sure': 10, 'kahraman': 'kaya', 'zorluk': 'kolay'})
-        self.assertEqual(r['kupa'], 11)
-        l = a.get('/api/arena/liderlik')
-        self.assertEqual(l['liste'][0]['ad'], 'ArenaCi')
-        self.assertEqual(l['ben']['kupa'], 11)
+    def test_rekor_ve_siralama(self):
+        a = Istemci('ZM1')
         A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        self.assertTrue(a.post('/api/kayit', {'ad': 'Hayatta', 'sifre': 'gizliSifre123'})['success'])
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        r = a.post('/api/zombi/sonuc', {'dalga': 5, 'oldurme': 60, 'sure': 300, 'zorluk': 'zor'})
+        self.assertTrue(r['kaydedildi'])
+        self.assertEqual(r['puan'], 1500)                     # (600 + 400) × 1.5
+        self.assertTrue(r['yeni_rekor'])
+        self.assertFalse(a.post('/api/zombi/sonuc', {'dalga': 1, 'oldurme': 1, 'sure': 30, 'zorluk': 'orta'})['success'])  # çok sık
+        A._sinirlar.pop(('zombi', depo.kullanici_ad_ile('Hayatta')['id']))
+        r = a.post('/api/zombi/sonuc', {'dalga': 2, 'oldurme': 5, 'sure': 60, 'zorluk': 'orta'})
+        self.assertEqual(r['rekor'], 1500)                    # daha düşük skor rekoru bozmaz
+        self.assertFalse(r['yeni_rekor'])
+        l = a.get('/api/zombi/liderlik')
+        self.assertEqual(l['liste'][0]['ad'], 'Hayatta')
+        self.assertEqual(l['liste'][0]['en_dalga'], 5)
+        self.assertEqual(l['ben']['rekor'], 1500)
 
     def test_gecersiz_sonuc(self):
-        c = Istemci('AR2')
-        for govde in ({'sira': 0, 'kahraman': 'kaya', 'zorluk': 'orta'}, {'sira': 1, 'sure': 5, 'kahraman': 'kaya', 'zorluk': 'orta'},
-                      {'sira': 2, 'sure': 90, 'kahraman': 'yok', 'zorluk': 'orta'}, {'sira': 'x'}):
-            self.assertFalse(c.post('/api/arena/sonuc', govde)['success'])
+        c = Istemci('ZM2')
+        for govde in ({'dalga': 0, 'zorluk': 'orta'}, {'dalga': 10, 'sure': 20, 'zorluk': 'orta'},
+                      {'dalga': 1, 'oldurme': 5000, 'sure': 60, 'zorluk': 'orta'}, {'dalga': 2, 'sure': 90, 'zorluk': 'yok'},
+                      {'dalga': 'x'}):
+            self.assertFalse(c.post('/api/zombi/sonuc', govde)['success'])
 
 
 if __name__ == '__main__':

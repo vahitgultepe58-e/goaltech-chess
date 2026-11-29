@@ -79,8 +79,8 @@ def kur():
     sutunlar = {r['name'] for r in con.execute("PRAGMA table_info(kullanicilar)")}
     for sutun, tanim in (('son_giris', 'REAL'), ('eposta', 'TEXT'), ('eposta_dogrulandi', 'INTEGER DEFAULT 0'),
                          ('oturum_surum', 'INTEGER DEFAULT 0'), ('avatar', 'TEXT'),
-                         ('arena_kupa', 'INTEGER DEFAULT 0'), ('arena_mac', 'INTEGER DEFAULT 0'),
-                         ('arena_birinci', 'INTEGER DEFAULT 0'), ('arena_oldurme', 'INTEGER DEFAULT 0')):
+                         ('zombi_rekor', 'INTEGER DEFAULT 0'), ('zombi_en_dalga', 'INTEGER DEFAULT 0'),
+                         ('zombi_mac', 'INTEGER DEFAULT 0'), ('zombi_oldurme', 'INTEGER DEFAULT 0')):
         if sutun not in sutunlar:
             con.execute(f"ALTER TABLE kullanicilar ADD COLUMN {sutun} {tanim}")
     if 'avatar' not in {r['name'] for r in con.execute("PRAGMA table_info(kuyruk)")}:
@@ -92,11 +92,11 @@ def kur():
             ozet TEXT PRIMARY KEY, kullanici_id INTEGER NOT NULL, amac TEXT NOT NULL, eposta TEXT,
             son REAL NOT NULL, kullanildi INTEGER DEFAULT 0, olusturma REAL
         );
-        CREATE TABLE IF NOT EXISTS arena_maclar (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id INTEGER NOT NULL, kahraman TEXT, zorluk TEXT,
-            sira INTEGER, oldurme INTEGER, sure REAL, kupa_degisim INTEGER, tarih REAL
+        CREATE TABLE IF NOT EXISTS zombi_oyunlar (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id INTEGER NOT NULL, zorluk TEXT,
+            dalga INTEGER, oldurme INTEGER, sure REAL, puan INTEGER, tarih REAL
         );
-        CREATE INDEX IF NOT EXISTS arena_maclar_kullanici ON arena_maclar(kullanici_id);
+        CREATE INDEX IF NOT EXISTS zombi_oyunlar_kullanici ON zombi_oyunlar(kullanici_id);
     """)
 
 
@@ -303,26 +303,25 @@ def liderlik(limit=50):
 
 
 # ---------------------------------------------------------------------
-# Arena (hayatta kalma oyunu)
+# Zombi Gecesi (hayatta kalma oyunu)
 # ---------------------------------------------------------------------
-def arena_sonuc_ekle(kid, kahraman, zorluk, sira, oldurme, sure, degisim):
-    """Arena maçını kaydeder, kupayı günceller (0'ın altına düşmez); güncel kupa sayısını döndürür."""
+def zombi_sonuc_ekle(kid, zorluk, dalga, oldurme, sure, puan):
+    """Oyunu kaydeder, rekorları günceller; (rekor, yeni_rekor_mu) döndürür."""
     with islem() as con:
-        r = con.execute("SELECT arena_kupa FROM kullanicilar WHERE id = ?", (kid,)).fetchone()
-        eski = (r['arena_kupa'] or 0) if r else 0
-        yeni = max(0, eski + degisim)
-        con.execute("UPDATE kullanicilar SET arena_kupa = ?, arena_mac = COALESCE(arena_mac, 0) + 1, "
-                    "arena_birinci = COALESCE(arena_birinci, 0) + ?, arena_oldurme = COALESCE(arena_oldurme, 0) + ? "
-                    "WHERE id = ?", (yeni, 1 if sira == 1 else 0, oldurme, kid))
-        con.execute("INSERT INTO arena_maclar (kullanici_id, kahraman, zorluk, sira, oldurme, sure, kupa_degisim, tarih) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)", (kid, kahraman, zorluk, sira, oldurme, sure, yeni - eski, time.time()))
-        return yeni, yeni - eski
+        r = con.execute("SELECT zombi_rekor FROM kullanicilar WHERE id = ?", (kid,)).fetchone()
+        eski = (r['zombi_rekor'] or 0) if r else 0
+        con.execute("UPDATE kullanicilar SET zombi_rekor = MAX(COALESCE(zombi_rekor, 0), ?), "
+                    "zombi_en_dalga = MAX(COALESCE(zombi_en_dalga, 0), ?), zombi_mac = COALESCE(zombi_mac, 0) + 1, "
+                    "zombi_oldurme = COALESCE(zombi_oldurme, 0) + ? WHERE id = ?", (puan, dalga, oldurme, kid))
+        con.execute("INSERT INTO zombi_oyunlar (kullanici_id, zorluk, dalga, oldurme, sure, puan, tarih) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?)", (kid, zorluk, dalga, oldurme, sure, puan, time.time()))
+        return max(eski, puan), puan > eski
 
 
-def arena_liderlik(limit=50):
+def zombi_liderlik(limit=50):
     return [dict(r) for r in baglanti().execute(
-        "SELECT ad, avatar, arena_kupa AS kupa, arena_mac AS mac, arena_birinci AS birinci, arena_oldurme AS oldurme "
-        "FROM kullanicilar WHERE arena_mac > 0 ORDER BY arena_kupa DESC, arena_birinci DESC LIMIT ?", (limit,))]
+        "SELECT ad, avatar, zombi_rekor AS rekor, zombi_en_dalga AS en_dalga, zombi_mac AS mac, zombi_oldurme AS oldurme "
+        "FROM kullanicilar WHERE zombi_mac > 0 ORDER BY zombi_rekor DESC, zombi_en_dalga DESC LIMIT ?", (limit,))]
 
 
 # ---------------------------------------------------------------------

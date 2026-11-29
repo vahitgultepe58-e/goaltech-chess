@@ -15,20 +15,20 @@ arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.
 - **Teslim ol, beraberlik teklifi, hamle listesi (SAN), ses, tahtayı çevirme**
 - **Gerçek zamanlı:** sunucu destekliyorsa WebSocket, desteklemiyorsa otomatik yoklama
 
-## Goaltech Arena (hayatta kalma)
+## Zombi Gecesi (hayatta kalma)
 
-`/arena` adresinde, yukarıdan bakışlı bir hayatta kalma oyunu: sen ve 9 bot, tek kazanan.
+`/zombi` adresinde, yukarıdan bakışlı karanlık bir zombi hayatta kalma oyunu.
 
-- **4 kahraman:** Kıvılcım (saçma tüfeği), Şahin (keskin nişancı), Volkan (duvar arkasına bomba), Kaya (tank)
-- Her kahramanın **süper** yeteneği var; rakiplere isabet ettikçe dolar
-- **Sandıklar** kırılınca **güç kristali** düşer (+%10 can ve hasar), ölen savaşçı kristallerini bırakır
-- **Zehir bulutu** 25. saniyeden itibaren kenarlardan daralır
-- **Çalılar** içindekileri gizler; ateş edince görünür olursun
-- Bot zorluğu: Kolay / Orta / Zor
-- Klavye + fare (WASD, sol tık, boşluk) ve telefonda çift joystick (sol: hareket, sağ: sürükle-bırak nişan / dokun otomatik nişan)
-- Giriş yapmış oyuncuların **kupaları** sunucuda saklanır, sıralama tablosu vardır
+- Zombiler **dalga dalga** gelir; her dalgada çoğalır ve güçlenir (yürüyen, koşucu, asit tüküren, dev)
+- Gece karanlığında sadece **fenerin** aydınlattığı yer görünür; karanlıkta zombilerin kırmızı gözleri parlar
+- Başlangıçta bıçak ve az mermili tabanca vardır; yerdeki **silahları** (Uzi, Pompalı, Tüfek), **mermileri**,
+  **ilk yardım çantalarını** ve **bombaları** üzerinden geçerek toplarsın. Sandıklardan ve dev zombilerden de eşya çıkar
+- Şarjör ve mermi türleri (hafif, saçma, ağır), doldurma (R), bomba (G)
+- Zorluk: Kolay / Orta / Zor
+- Klavye + fare ve telefonda çift joystick (sol: hareket, sağ: nişan + ateş, dokununca en yakın zombiye nişan)
+- Giriş yapmış oyuncuların **rekorları** sunucuda saklanır, sıralama tablosu vardır
 
-Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca maç sonucunu ve kupaları kaydeder, bu yüzden PythonAnywhere'de sorunsuz çalışır.
+Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca sonucu kaydeder, bu yüzden PythonAnywhere'de sorunsuz çalışır.
 
 ## Dosyalar
 
@@ -42,7 +42,7 @@ Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca ma�
 | `eposta.py` | E-posta gönderimi |
 | `yonetim.html` | Yönetim paneli |
 | `index.html` | Arayüz |
-| `arena.html` | Arena oyunu (canvas, botlar) |
+| `zombi.html` | Zombi Gecesi oyunu (canvas) |
 | `tests/` | Otomatik testler |
 
 ## Yerelde çalıştırma
@@ -62,7 +62,7 @@ python -m unittest discover -s tests -v
 
 ## PythonAnywhere'de yayınlama
 
-1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html`, `arena.html` ve `yonetim.html` dosyalarını **aynı klasöre** yükleyin.
+1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html`, `zombi.html` ve `yonetim.html` dosyalarını **aynı klasöre** yükleyin.
 2. **Web** sekmesindeki WSGI dosyasında uygulamanın `from app import app as application` şeklinde yüklendiğinden emin olun.
 3. **Reload** düğmesine basın.
 

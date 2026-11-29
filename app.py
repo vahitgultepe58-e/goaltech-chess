@@ -223,60 +223,65 @@ def ana_sayfa():
     return yanit
 
 
-@app.route('/arena')
-def arena_sayfasi():
-    yanit = send_file(os.path.join(KLASOR, 'arena.html'))
+@app.route('/zombi')
+def zombi_sayfasi():
+    yanit = send_file(os.path.join(KLASOR, 'zombi.html'))
     yanit.headers['Cache-Control'] = 'no-cache'
     return yanit
 
 
+@app.route('/arena')
+def arena_yonlendir():
+    return redirect('/zombi')
+
+
 # =====================================================================
-# Arena: botlara karşı hayatta kalma (oyun tarayıcıda çalışır, sunucu sonucu ve kupaları saklar)
+# Zombi Gecesi: oyun tarayıcıda çalışır, sunucu sonucu ve rekorları saklar
 # =====================================================================
-ARENA_KAHRAMANLAR = ('kivilcim', 'sahin', 'volkan', 'kaya')
-ARENA_ZORLUK_CARPAN = {'kolay': 0.5, 'orta': 1.0, 'zor': 1.5}
-ARENA_KUPA = {1: 10, 2: 8, 3: 6, 4: 4, 5: 2, 6: 0, 7: -1, 8: -2, 9: -3, 10: -4}
+ZOMBI_ZORLUK_CARPAN = {'kolay': 0.5, 'orta': 1.0, 'zor': 1.5}
 
 
-def arena_kupa_degisimi(sira, zorluk):
-    taban = ARENA_KUPA[sira]
-    return round(taban * ARENA_ZORLUK_CARPAN[zorluk]) if taban > 0 else taban
+def zombi_puani(dalga, oldurme, zorluk):
+    return round((oldurme * 10 + max(0, dalga - 1) * 100) * ZOMBI_ZORLUK_CARPAN[zorluk])
 
 
-@app.route('/api/arena/sonuc', methods=['POST'])
-def api_arena_sonuc():
+def zombi_ust_sinir(dalga):
+    """`dalga`ya kadar doğabilecek en fazla zombi puanı (dev zombi 3 sayılır)."""
+    return sum(round((7 + n * 5) * 1.25) for n in range(1, dalga + 1)) * 3
+
+
+@app.route('/api/zombi/sonuc', methods=['POST'])
+def api_zombi_sonuc():
     v = veri()
     try:
-        sira = int(v.get('sira'))
+        dalga = int(v.get('dalga'))
         oldurme = int(v.get('oldurme') or 0)
         sure = float(v.get('sure') or 0)
     except (TypeError, ValueError):
         return hata('Geçersiz sonuç')
-    kahraman, zorluk = v.get('kahraman'), v.get('zorluk')
-    if sira not in ARENA_KUPA or not 0 <= oldurme <= 9 or not 0 <= sure <= 1200 \
-            or kahraman not in ARENA_KAHRAMANLAR or zorluk not in ARENA_ZORLUK_CARPAN:
+    zorluk = v.get('zorluk')
+    if zorluk not in ZOMBI_ZORLUK_CARPAN or not 1 <= dalga <= 500 or not 0 <= sure <= 6 * 3600 \
+            or not 0 <= oldurme <= zombi_ust_sinir(dalga) or sure < (dalga - 1) * 12:
         return hata('Geçersiz sonuç')
-    if sira <= 3 and sure < 25:            # bu kadar kısa sürede ilk üçe girilemez
-        return hata('Geçersiz sonuç')
-    degisim = arena_kupa_degisimi(sira, zorluk)
+    puan = zombi_puani(dalga, oldurme, zorluk)
     k = aktif_kullanici()
     if not k:
-        return tamam(kaydedildi=False, kupa_degisim=degisim)
-    if cok_sik_mi(('arena', k['id']), 1, 15):
+        return tamam(kaydedildi=False, puan=puan)
+    if cok_sik_mi(('zombi', k['id']), 1, 10):
         return hata('Çok sık sonuç gönderildi')
-    kupa, gercek = depo.arena_sonuc_ekle(k['id'], kahraman, zorluk, sira, oldurme, round(sure, 1), degisim)
-    olay('arena', f'{sira}. sıra, {oldurme} leş, {kahraman}/{zorluk}', kullanici=k)
-    return tamam(kaydedildi=True, kupa=kupa, kupa_degisim=gercek)
+    rekor, yeni = depo.zombi_sonuc_ekle(k['id'], zorluk, dalga, oldurme, round(sure, 1), puan)
+    olay('zombi', f'{dalga}. dalga, {oldurme} zombi, {puan} puan ({zorluk})', kullanici=k)
+    return tamam(kaydedildi=True, puan=puan, rekor=rekor, yeni_rekor=yeni)
 
 
-@app.route('/api/arena/liderlik')
-def api_arena_liderlik():
+@app.route('/api/zombi/liderlik')
+def api_zombi_liderlik():
     k = aktif_kullanici()
     ben = None
     if k:
-        ben = {'ad': k['ad'], 'avatar': k.get('avatar'), 'kupa': k.get('arena_kupa') or 0,
-               'mac': k.get('arena_mac') or 0, 'birinci': k.get('arena_birinci') or 0}
-    return tamam(liste=depo.arena_liderlik(), ben=ben)
+        ben = {'ad': k['ad'], 'avatar': k.get('avatar'), 'rekor': k.get('zombi_rekor') or 0,
+               'en_dalga': k.get('zombi_en_dalga') or 0, 'mac': k.get('zombi_mac') or 0}
+    return tamam(liste=depo.zombi_liderlik(), ben=ben)
 
 
 # =====================================================================
