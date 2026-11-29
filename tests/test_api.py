@@ -260,5 +260,91 @@ class SifreVeEposta(unittest.TestCase):
         self.assertTrue(Istemci('G3').post('/api/giris', {'ad': 'Kaybeden', 'sifre': r['sifre']})['success'])
 
 
+class ZombiGecesi(unittest.TestCase):
+    def test_sayfa_manifest_ikon(self):
+        c = A.app.test_client()
+        r = c.get('/zombi')
+        self.assertEqual(r.status_code, 200)
+        self.assertIn('ZOMBİ'.encode(), r.data)
+        self.assertEqual(c.get('/arena').status_code, 302)
+        m = c.get('/zombi.webmanifest')
+        self.assertEqual(m.get_json()['display'], 'fullscreen')
+        for ikon in m.get_json()['icons']:
+            self.assertEqual(c.get(ikon['src']).status_code, 200)
+        self.assertEqual(c.get('/zombi-ikon-7.png').status_code, 404)
+
+    def setUp(self):
+        for k in list(A._sinirlar):
+            if k[0] in ('zombi', 'zombi_kayit', 'zombi_giris', 'zombi_giris_ip'):
+                A._sinirlar.pop(k)
+
+    def test_misafir_kaydedilmez(self):
+        r = Istemci('ZM0').post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 10, 'oldurme': 20, 'sure': 120})
+        self.assertFalse(r['success'])
+        self.assertIsNone(Istemci('ZM0').get('/api/zombi/ben')['oyuncu'])
+
+    def test_kendi_hesap_sistemi(self):
+        a = Istemci('ZM1')
+        # satranç hesabı zombi oyununda oturum açmaz
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        self.assertTrue(a.post('/api/kayit', {'ad': 'SatrancUye', 'sifre': 'gizliSifre123'})['success'])
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        self.assertIsNone(a.get('/api/zombi/ben')['oyuncu'])
+        self.assertFalse(a.post('/api/zombi/kayit', {'ad': 'ab', 'sifre': '123456'})['success'])
+        self.assertFalse(a.post('/api/zombi/kayit', {'ad': 'Avci', 'sifre': '123'})['success'])
+        r = a.post('/api/zombi/kayit', {'ad': 'Avci', 'sifre': 'zombi123', 'avatar': '🔦',
+                                        'ilerleme': {'1': 3, '2': 2, '4': 3}})   # 4 kesintili: aktarılmaz
+        self.assertTrue(r['success'])
+        self.assertEqual(r['oyuncu']['avatar'], '🔦')
+        self.assertEqual(r['ilerleme'], {'1': 3, '2': 2})
+        self.assertEqual(r['oyuncu']['seviye'], 2)
+        self.assertEqual(a.get('/api/zombi/ben')['oyuncu']['ad'], 'Avci')
+        self.assertFalse(Istemci('ZM9').post('/api/zombi/kayit', {'ad': 'avci', 'sifre': 'baska123'})['success'])  # alınmış
+        # satrançtan çıkış zombi oturumunu kapatmaz
+        a.post('/api/cikis')
+        self.assertEqual(a.get('/api/zombi/ben')['oyuncu']['ad'], 'Avci')
+        a.post('/api/zombi/cikis')
+        self.assertIsNone(a.get('/api/zombi/ben')['oyuncu'])
+        self.assertFalse(a.post('/api/zombi/giris', {'ad': 'Avci', 'sifre': 'yanlis'})['success'])
+        r = a.post('/api/zombi/giris', {'ad': 'avci', 'sifre': 'zombi123'})
+        self.assertTrue(r['success'])
+        self.assertEqual(r['ilerleme'], {'1': 3, '2': 2})
+
+    def test_seviye_yildiz_siralama(self):
+        a, b = Istemci('ZM3'), Istemci('ZM4')
+        a.post('/api/zombi/kayit', {'ad': 'Birinci', 'sifre': 'zombi123'})
+        b.post('/api/zombi/kayit', {'ad': 'Ikinci', 'sifre': 'zombi123'})
+        self.assertFalse(a.post('/api/zombi/sonuc', {'seviye': 2, 'hasar': 0, 'oldurme': 30, 'sure': 200})['success'])  # kilitli
+        A._sinirlar.pop(('zombi', depo.zombi_oyuncu(ad='Birinci')['id']), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 100, 'oldurme': 30, 'sure': 150})
+        self.assertEqual(r['yildiz'], 2)
+        A._sinirlar.pop(('zombi', depo.zombi_oyuncu(ad='Birinci')['id']), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 500, 'oldurme': 30, 'sure': 150})
+        self.assertEqual(r['ilerleme'], {'1': 2})                     # en iyi yıldız korunur
+        A._sinirlar.pop(('zombi', depo.zombi_oyuncu(ad='Birinci')['id']), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 2, 'hasar': 20, 'oldurme': 40, 'sure': 160})
+        self.assertEqual(r['yildiz'], 3)
+        self.assertFalse(a.post('/api/zombi/sonuc', {'seviye': 3, 'hasar': 20, 'oldurme': 40, 'sure': 160})['success'])  # çok sık
+        b.post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 0, 'oldurme': 30, 'sure': 150})
+        l = b.get('/api/zombi/liderlik')
+        adlar = [x['ad'] for x in l['liste']]
+        self.assertLess(adlar.index('Birinci'), adlar.index('Ikinci'))   # daha ileri seviye önde
+        birinci = l['liste'][adlar.index('Birinci')]
+        self.assertEqual((birinci['seviye'], birinci['yildiz'], birinci['seviyeler']), (2, 5, {'1': 2, '2': 3}))
+        self.assertTrue(l['liste'][adlar.index('Ikinci')]['ben'])
+        self.assertNotIn('id', birinci)
+        self.assertEqual(l['sira'], adlar.index('Ikinci') + 1)
+
+    def test_gecersiz_sonuc(self):
+        a = Istemci('ZM2')
+        a.post('/api/zombi/kayit', {'ad': 'Hileci', 'sifre': 'zombi123'})
+        for govde in ({'seviye': 0, 'oldurme': 5, 'sure': 100}, {'seviye': 11, 'oldurme': 5, 'sure': 100},
+                      {'seviye': 1, 'oldurme': 5, 'sure': 10}, {'seviye': 1, 'oldurme': 0, 'sure': 100},
+                      {'seviye': 'x'}):
+            self.assertFalse(a.post('/api/zombi/sonuc', govde)['success'])
+        a.c.set_cookie(A.ZOMBI_CEREZ, 'sahte-jeton')
+        self.assertIsNone(a.get('/api/zombi/ben')['oyuncu'])
+
+
 if __name__ == '__main__':
     unittest.main()

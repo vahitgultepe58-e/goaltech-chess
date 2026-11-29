@@ -18,6 +18,7 @@ import threading
 import time
 
 from flask import Flask, jsonify, redirect, request, send_file, session
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from werkzeug.security import check_password_hash, generate_password_hash
 
 try:                                   # WebSocket desteği isteğe bağlı (pip install flask-sock)
@@ -221,6 +222,222 @@ def ana_sayfa():
     yanit = send_file(os.path.join(KLASOR, 'index.html'))
     yanit.headers['Cache-Control'] = 'no-cache'
     return yanit
+
+
+@app.route('/zombi')
+def zombi_sayfasi():
+    yanit = send_file(os.path.join(KLASOR, 'zombi.html'))
+    yanit.headers['Cache-Control'] = 'no-cache'
+    return yanit
+
+
+@app.route('/arena')
+def arena_yonlendir():
+    return redirect('/zombi')
+
+
+ZOMBI_IKONLAR = (180, 192, 512)
+
+
+@app.route('/zombi.webmanifest')
+def zombi_manifest():
+    yanit = jsonify({
+        'name': 'Zombi Gecesi', 'short_name': 'Zombi Gecesi', 'lang': 'tr',
+        'description': 'Karanlıkta zombilere karşı hayatta kalma oyunu',
+        'start_url': '/zombi', 'scope': '/zombi', 'display': 'fullscreen', 'orientation': 'landscape',
+        'background_color': '#07090c', 'theme_color': '#07090c',
+        'icons': [{'src': f'/zombi-ikon-{b}.png', 'sizes': f'{b}x{b}', 'type': 'image/png', 'purpose': 'any maskable'}
+                  for b in ZOMBI_IKONLAR],
+    })
+    yanit.headers['Content-Type'] = 'application/manifest+json'
+    return yanit
+
+
+@app.route('/zombi-ikon-<int:boyut>.png')
+def zombi_ikon(boyut):
+    if boyut not in ZOMBI_IKONLAR:
+        return hata('Bulunamadı', 404)
+    yanit = send_file(os.path.join(KLASOR, 'ikonlar', f'zombi-{boyut}.png'), mimetype='image/png')
+    yanit.headers['Cache-Control'] = 'public, max-age=604800'
+    return yanit
+
+
+# =====================================================================
+# Zombi Gecesi: oyun tarayıcıda çalışır; sunucu oyunun KENDİ hesaplarını, seviye ilerlemesini ve sıralamayı saklar.
+# Hesaplar satranç hesaplarından ayrıdır ve ayrı imzalı bir çerezle tutulur (satrançtan çıkış oyunu etkilemez).
+# =====================================================================
+ZOMBI_SEVIYE_SAYISI = 10
+ZOMBI_CEREZ = 'zombi_oturum'
+ZOMBI_AVATARLAR = ('🧟', '💀', '🔦', '🪓', '🎯', '🔥', '🛡️', '⚡', '🐺', '🦇', '👹', '🤠', '🥷', '🧛', '👻', '🦾')
+_zombi_imza = URLSafeTimedSerializer(app.config['SECRET_KEY'], salt='zombi-oturum')
+
+
+def zombi_aktif():
+    jeton = request.cookies.get(ZOMBI_CEREZ)
+    if not jeton:
+        return None
+    try:
+        veri_ = _zombi_imza.loads(jeton, max_age=60 * 60 * 24 * 90)
+    except (BadSignature, SignatureExpired):
+        return None
+    o = depo.zombi_oyuncu(veri_.get('i'))
+    if not o or (o.get('oturum_surum') or 0) != veri_.get('s'):
+        return None
+    return o
+
+
+def zombi_oturum_yaz(yanit, o):
+    yanit.set_cookie(ZOMBI_CEREZ, _zombi_imza.dumps({'i': o['id'], 's': o.get('oturum_surum') or 0}),
+                     max_age=60 * 60 * 24 * 90, httponly=True, samesite='Lax', secure=request.is_secure)
+    return yanit
+
+
+def zombi_ozet(o):
+    return {'ad': o['ad'], 'avatar': o.get('avatar'), 'yildiz': o.get('yildiz') or 0, 'seviye': o.get('seviye') or 0}
+
+
+def zombi_olay(tur, o, detay=None):
+    try:
+        depo.olay_ekle(tur, ad=o['ad'] if o else None, cihaz=cihaz_bilgisi(), detay=detay)
+    except Exception:
+        pass
+
+
+ZOMBI_DALGALAR = (3, 3, 3, 4, 4, 4, 4, 4, 5, 5)          # zombi.html'deki DALGA_SAYILARI ile aynı
+
+
+def zombi_dalga_sayisi(seviye):
+    return ZOMBI_DALGALAR[seviye - 1]
+
+
+def zombi_yildiz(seviye, hasar):
+    """zombi.html'deki yildizHesapla ile aynı: az hasar alan daha çok yıldız alır."""
+    if hasar <= 30 + seviye * 6:
+        return 3
+    if hasar <= 90 + seviye * 18:
+        return 2
+    return 1
+
+
+def zombi_en_kisa_sure(seviye):
+    # 10 sn hazırlık + dalgalar arası 9'ar sn mola + her dalgaya en az 5 sn (biraz pay bırakılır)
+    d = zombi_dalga_sayisi(seviye)
+    return 7 + (d - 1) * 9 + d * 5
+
+
+def zombi_ilerleme_temizle(ham):
+    """İstemciden gelen {seviye: yıldız}'ı doğrular: 1'den başlayan kesintisiz seviyeler, yıldız 1-3."""
+    temiz = {}
+    if not isinstance(ham, dict):
+        return temiz
+    for seviye in range(1, ZOMBI_SEVIYE_SAYISI + 1):
+        y = ham.get(str(seviye), ham.get(seviye))
+        if not isinstance(y, int) or isinstance(y, bool) or not 1 <= y <= 3:
+            break
+        temiz[seviye] = y
+    return temiz
+
+
+@app.route('/api/zombi/ben')
+def api_zombi_ben():
+    o = zombi_aktif()
+    if not o:
+        return tamam(oyuncu=None, avatarlar=ZOMBI_AVATARLAR)
+    return tamam(oyuncu=zombi_ozet(o), ilerleme=depo.zombi_ilerleme(o['id']), sira=depo.zombi_sira(o['id']),
+                 avatarlar=ZOMBI_AVATARLAR)
+
+
+@app.route('/api/zombi/kayit', methods=['POST'])
+def api_zombi_kayit():
+    v = veri()
+    ad = (v.get('ad') or '').strip()
+    sifre = v.get('sifre') or ''
+    if not AD_DESENI.match(ad):
+        return hata('Oyuncu adı 3-20 karakter olmalı; harf, rakam ve _ kullanılabilir.')
+    if not 6 <= len(sifre) <= 72:
+        return hata('Şifre en az 6 karakter olmalı.')
+    if sifre.lower() == ad.lower():
+        return hata('Şifre oyuncu adınla aynı olamaz.')
+    if cok_sik_mi(('zombi_kayit', request.remote_addr), 10, 3600):
+        return hata('Çok fazla kayıt denemesi. Biraz sonra tekrar dene.')
+    avatar = v.get('avatar') if v.get('avatar') in ZOMBI_AVATARLAR else random.choice(ZOMBI_AVATARLAR)
+    oid = depo.zombi_oyuncu_ekle(ad, generate_password_hash(sifre), avatar)
+    if not oid:
+        return hata('Bu oyuncu adı alınmış.')
+    aktarilan = zombi_ilerleme_temizle(v.get('ilerleme'))
+    depo.zombi_ilerleme_aktar(oid, aktarilan)
+    o = depo.zombi_oyuncu(oid)
+    zombi_olay('zombi_kayit', o, f'{len(aktarilan)} seviye aktarıldı' if aktarilan else None)
+    yanit = tamam(oyuncu=zombi_ozet(o), ilerleme=depo.zombi_ilerleme(oid), sira=depo.zombi_sira(oid))
+    return zombi_oturum_yaz(yanit, o)
+
+
+@app.route('/api/zombi/giris', methods=['POST'])
+def api_zombi_giris():
+    v = veri()
+    ad = (v.get('ad') or '').strip()[:20]
+    sifre = v.get('sifre') or ''
+    if cok_sik_mi(('zombi_giris', ad.lower()), 8, 600) or cok_sik_mi(('zombi_giris_ip', request.remote_addr), 30, 600):
+        return hata('Çok fazla deneme. Birkaç dakika sonra tekrar dene.')
+    o = depo.zombi_oyuncu(ad=ad) if ad else None
+    if not o or not check_password_hash(o['sifre_hash'], sifre):
+        return hata('Oyuncu adı ya da şifre yanlış.')
+    depo.zombi_son_giris(o['id'])
+    zombi_olay('zombi_giris', o)
+    yanit = tamam(oyuncu=zombi_ozet(o), ilerleme=depo.zombi_ilerleme(o['id']), sira=depo.zombi_sira(o['id']))
+    return zombi_oturum_yaz(yanit, o)
+
+
+@app.route('/api/zombi/cikis', methods=['POST'])
+def api_zombi_cikis():
+    yanit = tamam()
+    yanit.delete_cookie(ZOMBI_CEREZ)
+    return yanit
+
+
+@app.route('/api/zombi/sonuc', methods=['POST'])
+def api_zombi_sonuc():
+    v = veri()
+    try:
+        seviye = int(v.get('seviye'))
+        hasar = int(round(float(v.get('hasar') or 0)))
+        oldurme = int(v.get('oldurme') or 0)
+        sure = float(v.get('sure') or 0)
+    except (TypeError, ValueError):
+        return hata('Geçersiz sonuç')
+    if not 1 <= seviye <= ZOMBI_SEVIYE_SAYISI or not 0 <= hasar <= 100000 or not 1 <= oldurme <= 5000 \
+            or not zombi_en_kisa_sure(seviye) <= sure <= 4 * 3600:
+        return hata('Geçersiz sonuç')
+    o = zombi_aktif()
+    if not o:
+        return hata('Giriş yapmalısın', 401)
+    ilerleme = depo.zombi_ilerleme(o['id'])
+    if seviye > 1 and ilerleme.get(seviye - 1, 0) < 1:
+        return hata('Bu seviye henüz açılmamış')
+    if cok_sik_mi(('zombi', o['id']), 1, 10):
+        return hata('Çok sık sonuç gönderildi')
+    yildiz = zombi_yildiz(seviye, hasar)
+    ilerleme = depo.zombi_seviye_kaydet(o['id'], seviye, yildiz, round(sure, 1), hasar, oldurme)
+    zombi_olay('zombi', o, f'Seviye {seviye}: {yildiz} yıldız, {oldurme} zombi, {hasar} hasar')
+    return tamam(yildiz=yildiz, ilerleme=ilerleme, oyuncu=zombi_ozet(depo.zombi_oyuncu(o['id'])), sira=depo.zombi_sira(o['id']))
+
+
+@app.route('/api/zombi/ilerleme')
+def api_zombi_ilerleme():
+    o = zombi_aktif()
+    if not o:
+        return hata('Giriş yapmalısın', 401)
+    return tamam(ilerleme=depo.zombi_ilerleme(o['id']))
+
+
+@app.route('/api/zombi/liderlik')
+def api_zombi_liderlik():
+    o = zombi_aktif()
+    liste = depo.zombi_liderlik()
+    for s in liste:
+        s['ben'] = bool(o and s['id'] == o['id'])
+        s.pop('id')
+    return tamam(liste=liste, sira=depo.zombi_sira(o['id']) if o else None)
 
 
 # =====================================================================
