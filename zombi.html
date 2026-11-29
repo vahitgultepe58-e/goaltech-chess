@@ -165,6 +165,32 @@ body:not(.dokunmatik) #mobil-dugmeler { display: none; }
 .dugmeler { display: flex; gap: 10px; }
 .dugmeler .btn-big { flex: 1; }
 
+/* hesap penceresi */
+input { user-select: text; -webkit-user-select: text; touch-action: manipulation; }
+.form-kutu { max-width: 400px; text-align: left; background: var(--panel-2); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+.form-kutu h1 { text-align: center; font-size: 42px; margin-bottom: 10px; }
+.form-sekme { display: flex; gap: 6px; margin-bottom: 14px; }
+.form-sekme button { flex: 1; border: 1px solid var(--line); background: #07090c; color: var(--muted); padding: 10px; border-radius: 10px; font-weight: 800; cursor: pointer; }
+.form-sekme button.active { background: var(--red); border-color: var(--red); color: #fff; }
+.alan { margin-bottom: 10px; }
+.alan label { display: block; font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 5px; }
+.alan input { width: 100%; padding: 12px 13px; border-radius: 10px; border: 1px solid var(--line); background: #07090c; color: #fff; font-size: 16px; outline: none; }
+.alan input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(216,38,46,.25); }
+.avatarlar { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.avatarlar button { font-size: 20px; padding: 5px 0; border-radius: 9px; border: 2px solid transparent; background: #07090c; cursor: pointer; }
+.avatarlar button.secili { border-color: var(--yellow); background: #1f1a08; }
+.form-hata { color: #ff8a8a; font-size: 13px; font-weight: 700; min-height: 18px; margin: 4px 0; }
+.form-not { color: var(--muted); font-size: 12px; margin-top: 8px; line-height: 1.5; }
+.form-kutu .btn-big { width: 100%; font-size: 26px; padding: 12px; margin-top: 6px; }
+.satir.ben { background: rgba(255,207,58,.08); border-radius: 8px; }
+.satir { cursor: pointer; flex-wrap: wrap; }
+.satir .sv-rozet { font-size: 12px; font-weight: 800; background: #2a0d10; color: #ff8a8a; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+.satir .detay { flex-basis: 100%; display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 6px 0 2px 32px; }
+.satir .detay div { text-align: center; background: #0b0e13; border: 1px solid var(--line); border-radius: 7px; padding: 3px 0; font-size: 10px; color: var(--muted); }
+.satir .detay div b { display: block; font-size: 11px; color: var(--yellow); font-weight: 400; letter-spacing: -1px; }
+.satir .detay div.yok { opacity: .35; }
+.liste-ust { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+
 #dondur { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.9); display: flex; align-items: center; justify-content: center;
           flex-direction: column; text-align: center; font-size: 18px; font-weight: 700; padding: 20px; gap: 16px; }
 #kurulum-ipucu { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 45; background: #1a1d24; border: 1px solid var(--line);
@@ -252,7 +278,8 @@ body:not(.dokunmatik) #mobil-dugmeler { display: none; }
         </div>
 
         <div class="panel sekme hidden" id="s-siralama">
-            <h2>🏆 En Çok Yıldız Toplayanlar</h2>
+            <div class="liste-ust"><h2 style="margin:0">🏆 Sıralama</h2><span class="muted" id="liderlik-ben" style="font-size:13px;font-weight:700"></span></div>
+            <div class="muted" style="font-size:12px;margin-bottom:6px">Kim hangi seviyeye ulaştı? Bir oyuncuya dokununca seviye seviye yıldızlarını görürsün.</div>
             <div class="liste" id="liderlik"><div class="muted">Yükleniyor…</div></div>
         </div>
 
@@ -265,6 +292,10 @@ body:not(.dokunmatik) #mobil-dugmeler { display: none; }
                 <li>Bilgisayar: <span class="tus">W</span><span class="tus">A</span><span class="tus">S</span><span class="tus">D</span> hareket, fare nişan, sol tık ateş,
                     <span class="tus">R</span> doldur, <span class="tus">1</span>–<span class="tus">9</span> veya tekerlek silah, <span class="tus">G</span> / sağ tık bomba, <span class="tus">F</span> tam ekran, <span class="tus">Esc</span> duraklat.</li>
                 <li>Telefon: sol joystick hareket, sağ joystick nişan + ateş (sadece basılı tutarsan en yakın zombiye nişan alır), sağdaki düğmeler silah / doldur / bomba.</li>
+                <li>2. dalgadan sonra ölürsen, seviye başına <b>bir kez</b> silahların korunarak kaldığın dalgadan <b>devam edebilirsin</b> (o zaman en fazla 1 yıldız).</li>
+                <li>Bir dalgada az zombi kalınca yerleri radarda ve ekran kenarındaki kırmızı oklarla gösterilir.</li>
+                <li><b>Kayıt ol</b>: oyunun kendi hesabıyla ilerlemen saklanır ve sıralamada kimin hangi seviyeye geldiğini görürsün. Cihazındaki ilerleme hesabına aktarılır.</li>
+                <li>Oyun kasarsa duraklatma menüsünden <b>Grafik: Düşük</b> seç (Otomatik ayar cihazına göre kendiliğinden ayarlanır).</li>
                 <li><b>Uygulama gibi oynamak için:</b> ⛶ Tam ekran düğmesine bas ya da tarayıcı menüsünden <b>Ana ekrana ekle</b> de; oyun kendi simgesiyle tam ekran açılır.</li>
             </ul>
         </div>
@@ -282,6 +313,7 @@ body:not(.dokunmatik) #mobil-dugmeler { display: none; }
         <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
             <button class="btn tamekran-btn">⛶ Tam ekran</button>
             <button class="btn ses-btn">🔊 Ses</button>
+            <button class="btn kalite-btn">🎨 Grafik</button>
         </div>
     </div>
 </div>
@@ -300,10 +332,29 @@ body:not(.dokunmatik) #mobil-dugmeler { display: none; }
         <div class="muted" id="bitis-not" style="font-size:13px"></div>
         <div id="bitis-yeni"></div>
         <button class="btn-big" id="sonraki-btn">SONRAKİ SEVİYE</button>
+        <button class="btn-big" id="devam-et-btn">DEVAM ET</button>
         <div class="dugmeler">
             <button class="btn-big gri" id="tekrar-btn">TEKRAR</button>
             <button class="btn-big gri" id="menu-btn">MENÜ</button>
         </div>
+    </div>
+</div>
+
+<!-- ================= HESAP (oyunun kendi üyelik sistemi) ================= -->
+<div class="katman hidden" id="hesap-katman">
+    <div class="kutu form-kutu">
+        <h1>OYUNCU</h1>
+        <div class="form-sekme"><button data-f="giris" class="active">Giriş Yap</button><button data-f="kayit">Kayıt Ol</button></div>
+        <form id="hesap-form" autocomplete="on" onsubmit="return false">
+            <div class="alan"><label for="f-ad">Oyuncu adı</label><input id="f-ad" name="username" maxlength="20" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+            <div class="alan"><label for="f-sifre">Şifre</label><input id="f-sifre" name="password" type="password" maxlength="72" autocomplete="current-password"></div>
+            <div class="alan kayit-alani"><label for="f-sifre2">Şifre (tekrar)</label><input id="f-sifre2" type="password" maxlength="72" autocomplete="new-password"></div>
+            <div class="alan kayit-alani"><label>Simgeni seç</label><div class="avatarlar" id="f-avatarlar"></div></div>
+            <div class="form-hata" id="f-hata"></div>
+            <button class="btn-big" id="f-gonder" type="submit">GİRİŞ</button>
+        </form>
+        <div class="form-not" id="f-not"></div>
+        <div style="text-align:center;margin-top:10px"><button class="btn" id="f-kapat">Vazgeç</button></div>
     </div>
 </div>
 
@@ -375,9 +426,9 @@ const ZOMBILER = {
     yuruyen:  { ad: 'Yürüyen', can: 70, hiz: 78, hasar: 10, r: 22, renk: '#6f8f5a' },
     kosucu:   { ad: 'Koşucu', can: 45, hiz: 168, hasar: 7, r: 19, renk: '#9aa56a' },
     tukurucu: { ad: 'Tükürücü', can: 80, hiz: 70, hasar: 8, r: 22, renk: '#5fa08a', menzilli: true },
-    kopek:    { ad: 'Zombi Köpek', can: 110, hiz: 205, hasar: 11, r: 17, renk: '#6b5a4a', kopek: true },
-    dev:      { ad: 'Dev', can: 520, hiz: 62, hasar: 26, r: 36, renk: '#7a6a5a' },
-    kasap:    { ad: 'Kasap', can: 3200, hiz: 74, hasar: 38, r: 48, renk: '#8a4a3a', boss: true },
+    kopek:    { ad: 'Zombi Köpek', can: 85, hiz: 188, hasar: 9, r: 17, renk: '#6b5a4a', kopek: true },
+    dev:      { ad: 'Dev', can: 480, hiz: 62, hasar: 20, r: 36, renk: '#7a6a5a' },
+    kasap:    { ad: 'Kasap', can: 2900, hiz: 76, hasar: 26, r: 48, renk: '#8a4a3a', boss: true },
 };
 
 // =====================================================================
@@ -386,18 +437,19 @@ const ZOMBILER = {
 const SEVIYE_SAYISI = 10;
 const SEVIYE_ADLARI = ['İlk Gece', 'Sessiz Sokaklar', 'Asit Yağmuru', 'Havlamalar', 'Devler Uyanıyor',
                        'Kan Ayı', 'Sürü', 'Kıyamet Yolu', 'Son Sığınak', 'Kasabın Gecesi'];
+const DALGA_SAYILARI = [3, 3, 3, 4, 4, 4, 4, 4, 5, 5];          // app.py'deki ZOMBI_DALGALAR ile aynı olmalı
 function seviyeAyari(L) {
     return {
         no: L, ad: SEVIYE_ADLARI[L - 1],
         tipler: {
             yuruyen: 10,
-            kosucu: L >= 2 ? 2 + L * 0.8 : 0,
+            kosucu: L >= 2 ? 2 + L * 0.45 : 0,
             tukurucu: L >= 3 ? 1.5 + L * 0.4 : 0,
-            kopek: L >= 4 ? 1.5 + (L - 4) * 1.2 : 0,     // 3. seviyeden sonra zombi köpekler
-            dev: L >= 5 ? 0.6 + (L - 5) * 0.35 : 0,
+            kopek: L >= 4 ? 1.2 + (L - 4) * 0.4 : 0,     // 3. seviyeden sonra zombi köpekler
+            dev: L >= 5 ? 0.6 + (L - 5) * 0.2 : 0,
         },
-        dalga: 2 + Math.ceil(L / 3),                     // 3,3,3,4,4,4,5,5,5,6
-        can: 1 + (L - 1) * 0.22, hiz: 1 + (L - 1) * 0.022, hasar: 1 + (L - 1) * 0.09, adet: 1 + (L - 1) * 0.15,
+        dalga: DALGA_SAYILARI[L - 1],
+        can: 1 + (L - 1) * 0.075, hiz: 1 + (L - 1) * 0.012, hasar: 1 + (L - 1) * 0.04, adet: 1 + (L - 1) * 0.06,
         boss: L === 5 ? 'dev' : L === 10 ? 'kasap' : null,
         yildiz3: 30 + L * 6, yildiz2: 90 + L * 18,       // en fazla bu kadar hasar alırsan 3 / 2 yıldız
     };
@@ -491,10 +543,26 @@ function karoyuYenidenCiz(tx, ty) {
     if (v === DUVAR) duvarCiz(haritaCtx, tx, ty);
     else if (v === ARABA) arabaCiz(haritaCtx, tx, ty);
 }
+// Harita, ekrandaki ölçeğinde saklanır: her karede büyük resmi küçültmek yerine birebir kopyalanır
+let haritaOlcek = 1;
+const hedefHaritaOlcegi = () => clamp(olcek * dpr, 0.3, 1);
 function haritayiCiz() {
-    harita = harita || document.createElement('canvas'); harita.width = W; harita.height = W;
-    haritaCtx = harita.getContext('2d');
+    haritaOlcek = hedefHaritaOlcegi();
+    harita = document.createElement('canvas'); harita.width = harita.height = Math.ceil(W * haritaOlcek);
+    haritaCtx = harita.getContext('2d', { alpha: false });
+    haritaCtx.setTransform(haritaOlcek, 0, 0, haritaOlcek, 0, 0);
     for (let ty = 0; ty < N; ty++) for (let tx = 0; tx < N; tx++) karoyuYenidenCiz(tx, ty);
+}
+function haritaOlcekAyarla() {
+    if (!harita) return;
+    const yeni = hedefHaritaOlcegi();
+    if (Math.abs(yeni - haritaOlcek) < 0.02) return;
+    const eski = harita;                                   // kan izleri kaybolmasın diye eski hâli yeniden ölçeklenir
+    harita = document.createElement('canvas'); harita.width = harita.height = Math.ceil(W * yeni);
+    haritaCtx = harita.getContext('2d', { alpha: false });
+    haritaCtx.drawImage(eski, 0, 0, harita.width, harita.height);
+    haritaCtx.setTransform(yeni, 0, 0, yeni, 0, 0);
+    haritaOlcek = yeni;
 }
 function kanLekesi(x, y, boyut, koyu) {
     const c = haritaCtx;
@@ -514,15 +582,15 @@ function macBaslat(L) {
     for (let i = 0; i < N * N; i++) if (izgara[i] === SANDIK) sandikCan.set(i, 120);
     haritayiCiz();
     const oyuncu = {
-        x: W / 2, y: W / 2, r: 22, can: 100, maxCan: 100, hiz: 215, aci: 0, adim: 0,
-        silahlar: { bicak: {}, tabanca: { mermi: 12 } }, yedek: { hafif: 24, sacma: 0, agir: 0, yakit: 0, roket: 0, enerji: 0 }, secili: 'tabanca',
+        x: W / 2, y: W / 2, r: 22, can: 125, maxCan: 125, hiz: 225, aci: 0, adim: 0,
+        silahlar: { bicak: {}, tabanca: { mermi: 12 } }, yedek: { hafif: 24 + L * 6, sacma: 0, agir: 0, yakit: 0, roket: 0, enerji: 0 }, secili: 'tabanca',
         bomba: 1, sonAtes: -9, dolum: 0, oldurme: 0, vurulduT: 0, itmeX: 0, itmeY: 0, salla: 0, hasarAlinan: 0,
     };
     const S = seviyeAyari(L);
     oyun = {
         L, S, oyuncu, zombiler: [], mermiler: [], asitler: [], bombalar: [], esyalar: [], parcaciklar: [], isiklar: [], isinlar: [],
         zaman: 0, kamera: { x: oyuncu.x, y: oyuncu.y, sarsinti: 0 },
-        dalga: 0, kalanDogacak: 0, toplamDogacak: 0, dogusT: 0, araT: 7, bitti: false, akisT: 0, esyaT: 10, inlemeT: 2, bossDogdu: false,
+        dalga: 0, kalanDogacak: 0, toplamDogacak: 0, sonZombiler: false, sonlarT: 0, dogusT: 0, araT: 10, bitti: false, akisT: 0, esyaT: 10, inlemeT: 2, bossDogdu: false,
         mesafe: new Int16Array(N * N), mesafeT: 0,
     };
     // başlangıç eşyaları: bu seviyede açık her silahtan bir tane (bu seviyede yeni açılan yakında)
@@ -531,10 +599,15 @@ function macBaslat(L) {
         const yeni = SILAHLAR[id].seviye === L && L > 1;
         esyaKoy({ tur: 'silah', silah: id }, yeni ? 300 : 550, yeni ? 650 : 1400);
     }
+    if (L >= 3) {                          // ileri seviyelerde başlangıca yakın fazladan bir silah ve mermisi
+        const ek = sec(havuz.filter(id => SILAHLAR[id].seviye < L && id !== 'uzi')) || 'uzi';
+        esyaKoy({ tur: 'silah', silah: ek }, 160, 380);
+        esyaKoy({ tur: 'mermi', mermi: SILAHLAR[ek].tur }, 160, 380);
+    }
     for (let i = 0; i < 6 + Math.floor(L / 2); i++) esyaKoy({ tur: 'mermi', mermi: sec(mermiHavuzu()) }, 250, 1300);
-    for (let i = 0; i < 3; i++) esyaKoy({ tur: 'can' }, 400, 1300);
+    for (let i = 0; i < 3 + Math.floor(L / 3); i++) esyaKoy({ tur: 'can' }, 400, 1300);
     for (let i = 0; i < 2; i++) esyaKoy({ tur: 'bomba' }, 400, 1300);
-    mesafeGuncelle();
+    mesafeGuncelle(true);
     silahCubugu();
     hudGuncelle(true);
     const yeni = havuz.filter(id => SILAHLAR[id].seviye === L && L > 1);
@@ -548,7 +621,7 @@ function mermiHavuzu() {
 // Fizik
 // =====================================================================
 function cemberItme(e) {
-    const r = e.r - 3;
+    const r = Math.min(e.r, 27) - 3;           // iri zombiler de tek karelik geçitlerden geçebilsin
     const tx0 = Math.floor((e.x - r) / T), tx1 = Math.floor((e.x + r) / T), ty0 = Math.floor((e.y - r) / T), ty1 = Math.floor((e.y + r) / T);
     for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
         if (!kapali(karo(tx, ty))) continue;
@@ -577,10 +650,14 @@ function gorusAcik(ax, ay, bx, by, yuruyus) {
     return true;
 }
 const YONLER = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
-function mesafeGuncelle() {
-    const m = oyun.mesafe; m.fill(-1);
+const mesafeKuyruk = new Int32Array(N * N);
+let mesafeBas = -1;
+function mesafeGuncelle(zorla) {
     const p = oyun.oyuncu, bas = Math.floor(p.y / T) * N + Math.floor(p.x / T);
-    const kuyruk = new Int32Array(N * N); let ok = 0, yaz = 0;
+    if (!zorla && bas === mesafeBas) return;
+    mesafeBas = bas;
+    const m = oyun.mesafe; m.fill(-1);
+    const kuyruk = mesafeKuyruk; let ok = 0, yaz = 0;
     m[bas] = 0; kuyruk[yaz++] = bas;
     while (ok < yaz) {
         const i = kuyruk[ok++], x = i % N, y = (i / N) | 0;
@@ -759,7 +836,7 @@ function patlama(x, y, R = 150, hasar = 260, kendine = 25) {
         if (d < R + z.r) { const a = Math.atan2(z.y - y, z.x - x); zombiVur(z, hasar * (1 - 0.5 * d / R), Math.cos(a) * 500, Math.sin(a) * 500); }
     }
     const p = o.oyuncu, dp = Math.hypot(p.x - x, p.y - y);
-    if (dp < R) oyuncuHasar(kendine * (1 - dp / R), null);
+    if (dp < R * 0.8) oyuncuHasar(kendine * (1 - dp / R), null);
     for (let ty = Math.floor((y - R) / T); ty <= Math.floor((y + R) / T); ty++)
         for (let tx = Math.floor((x - R) / T); tx <= Math.floor((x + R) / T); tx++)
             if (karo(tx, ty) === SANDIK && Math.hypot((tx + .5) * T - x, (ty + .5) * T - y) < R + 30) sandikVur(tx, ty, 999);
@@ -782,7 +859,7 @@ function sandikVur(tx, ty, hasar) {
     const havuz = SILAH_SIRASI.filter(id => SILAHLAR[id].seviye <= oyun.L && !['bicak', 'tabanca'].includes(id));
     const e = rnd() < 0.3 && havuz.length ? { tur: 'silah', silah: sec(havuz) } : rastgeleEsya();
     oyun.esyalar.push({ ...e, x: (tx + .5) * T, y: (ty + .5) * T, t: 0 });
-    mesafeGuncelle();
+    mesafeGuncelle(true);
     ses('kirildi');
 }
 
@@ -799,10 +876,10 @@ function zombiDogur(zorunluTip) {
         if (x < T || y < T || x > W - T || y > W - T) continue;
         const tx = Math.floor(x / T), ty = Math.floor(y / T);
         if (kapali(karo(tx, ty)) || o.mesafe[ty * N + tx] === -1) continue;
-        const guc = (1 + (n - 1) * 0.1) * S.can;
+        const guc = k.boss ? 1 : (1 + (n - 1) * 0.07) * S.can;     // patronun canı sabit, seviye çarpanıyla şişmez
         o.zombiler.push({
             tip, k, x: (tx + .5) * T, y: (ty + .5) * T, r: k.r, can: k.can * guc, maxCan: k.can * guc,
-            hiz: k.hiz * S.hiz * (0.88 + rnd() * 0.24) * (1 + Math.min(0.15, (n - 1) * 0.03)), hasar: k.hasar * S.hasar * (1 + (n - 1) * 0.04),
+            hiz: k.hiz * S.hiz * (0.88 + rnd() * 0.24) * (1 + Math.min(0.15, (n - 1) * 0.03)), hasar: k.boss ? k.hasar : k.hasar * S.hasar * (1 + (n - 1) * 0.04),
             aci: 0, adim: rnd() * 10, vurusT: 0, itmeX: 0, itmeY: 0, vurulduT: 0, tukurT: 1 + rnd() * 2, sallan: rnd() * TAU,
             atilmaT: 1 + rnd() * 2, atilma: 0, kacT: 0, yanma: 0,
         });
@@ -836,9 +913,24 @@ function zombiOldu(z) {
     ses(z.k.kopek ? 'kopekOl' : 'zombiOl', z);
     hudGuncelle(true);
 }
+const IZ_HUCRE = 80, izKova = new Map();
+function komsuIzgarasi(liste) {
+    for (const k of izKova.values()) k.length = 0;
+    for (const z of liste) {
+        const a = Math.floor(z.y / IZ_HUCRE) * 1000 + Math.floor(z.x / IZ_HUCRE);
+        let k = izKova.get(a); if (!k) izKova.set(a, k = []);
+        k.push(z);
+    }
+}
+function zombiGoruyor(z, p, d) {          // oyuncuya düz yürüyebilir mi (0,12 sn önbellekli)
+    if (d >= 380) return false;
+    if (z.gorT > 0) return z.gorSonuc;
+    z.gorT = 0.12; z.gorSonuc = gorusAcik(z.x, z.y, p.x, p.y, true);
+    return z.gorSonuc;
+}
 function zombiGuncelle(z, dt) {
     const o = oyun, p = o.oyuncu;
-    z.vurulduT = Math.max(0, z.vurulduT - dt); z.vurusT -= dt;
+    z.vurulduT = Math.max(0, z.vurulduT - dt); z.vurusT -= dt; z.gorT = (z.gorT || 0) - dt;
     if (z.yanma > 0) {
         z.yanma -= dt; z.yanmaT = (z.yanmaT || 0) + dt;
         if (z.yanmaT > 0.25) { z.yanmaT = 0; zombiVur(z, 9 * o.S.can, 0, 0); if (z.olu) return; parcacik(z.x, z.y, '#ff7a1a', 80, 0.4); }
@@ -852,22 +944,27 @@ function zombiGuncelle(z, dt) {
             z.atilma -= dt;
             hareketEt(z, Math.cos(z.atilmaAci) * z.hiz * 2.4 * dt, Math.sin(z.atilmaAci) * z.hiz * 2.4 * dt);
             z.adim += dt * 30;
-            if (d < z.r + p.r + 6 && z.vurusT <= 0 && p.can > 0) { z.vurusT = 0.6; oyuncuHasar(z.hasar, z); }
+            if (d < z.r + p.r + 6 && z.vurusT <= 0 && p.can > 0) { z.vurusT = 0.8; oyuncuHasar(z.hasar, z, true); }
+            return;
+        }
+        if (z.hazirlik > 0) {                 // atılmadan önce kısa duraksama: dikkatli oyuncu kaçabilir
+            z.hazirlik -= dt; z.aci = Math.atan2(p.y - z.y, p.x - z.x);
+            if (z.hazirlik <= 0) { z.atilma = 0.3; z.atilmaAci = z.aci; ses('havla', z); }
             return;
         }
         if (d < 240 && d > 80 && z.atilmaT <= 0 && gorusAcik(z.x, z.y, p.x, p.y, true)) {
-            z.atilma = 0.3; z.atilmaT = 2.4 + rnd() * 1.6; z.atilmaAci = Math.atan2(p.y - z.y, p.x - z.x); z.aci = z.atilmaAci; ses('havla', z); return;
+            z.hazirlik = 0.28; z.atilmaT = 2.4 + rnd() * 1.6; ses('hirla', z); return;
         }
         if (z.kacT <= 0 && d < 520 && d > 90 && !SILAHLAR[p.secili].yakin) {
             const nisan = Math.abs(angDiff(p.aci, Math.atan2(z.y - p.y, z.x - p.x)));
-            if (nisan < 0.12 && rnd() < 0.5) {
+            if (nisan < 0.12 && rnd() < 0.35) {
                 const yan = (rnd() < .5 ? 1 : -1) * Math.PI / 2, a = Math.atan2(z.y - p.y, z.x - p.x) + yan;
-                z.itmeX += Math.cos(a) * 520; z.itmeY += Math.sin(a) * 520; z.kacT = 0.9 + rnd() * 0.6;
+                z.itmeX += Math.cos(a) * 480; z.itmeY += Math.sin(a) * 480; z.kacT = 1.4 + rnd() * 0.8;
             } else z.kacT = 0.25;
         }
     }
     let hx, hy;
-    if (d < 380 && gorusAcik(z.x, z.y, p.x, p.y, true)) { hx = p.x; hy = p.y; }
+    if (zombiGoruyor(z, p, d)) { hx = p.x; hy = p.y; }
     else {
         const tx = Math.floor(z.x / T), ty = Math.floor(z.y / T), m = o.mesafe;
         let en = m[ty * N + tx], ex = -1, ey = -1;
@@ -882,7 +979,7 @@ function zombiGuncelle(z, dt) {
         if (ex >= 0) { hx = (ex + .5) * T; hy = (ey + .5) * T; } else { hx = p.x; hy = p.y; }
     }
     let ileri = 1;
-    if (z.k.menzilli && d < 330 && gorusAcik(z.x, z.y, p.x, p.y)) {
+    if (z.k.menzilli && d < 330 && !o.sonZombiler && gorusAcik(z.x, z.y, p.x, p.y)) {
         ileri = d < 220 ? -0.6 : 0;
         z.tukurT -= dt;
         if (z.tukurT <= 0 && p.can > 0) {
@@ -896,28 +993,46 @@ function zombiGuncelle(z, dt) {
     if (l > 1) { mx /= l; my /= l; }
     mx *= ileri; my *= ileri;
     z.aci = Math.atan2(p.y - z.y, p.x - z.x);
-    for (const b of o.zombiler) {
-        if (b === z) continue;
-        const dx = z.x - b.x, dy = z.y - b.y, dd = dx * dx + dy * dy, mm = (z.r + b.r) * (z.r + b.r);
-        if (dd < mm) { const k = Math.sqrt(dd) || 1; mx += (dx / k || rnd() - .5) * 0.8; my += (dy / k || rnd() - .5) * 0.8; }
+    const gx = Math.floor(z.x / IZ_HUCRE), gy = Math.floor(z.y / IZ_HUCRE);
+    for (let yy = gy - 1; yy <= gy + 1; yy++) for (let xx = gx - 1; xx <= gx + 1; xx++) {
+        const kova = izKova.get(yy * 1000 + xx); if (!kova) continue;
+        for (const b of kova) {
+            if (b === z) continue;
+            const dx = z.x - b.x, dy = z.y - b.y, dd = dx * dx + dy * dy, mm = (z.r + b.r) * (z.r + b.r);
+            if (dd < mm) { const k = Math.sqrt(dd) || 1; mx += (dx / k || rnd() - .5) * 0.8; my += (dy / k || rnd() - .5) * 0.8; }
+        }
     }
     const sallan = Math.sin(o.zaman * 3 + z.sallan) * (z.k.kopek ? 0.15 : 0.35);
     const ca = Math.cos(sallan), sa = Math.sin(sallan);
     const rx = mx * ca - my * sa, ry = mx * sa + my * ca;
     const ml = Math.max(1, Math.hypot(rx, ry));
     if (d > z.r + p.r - 2 && (rx || ry)) { hareketEt(z, rx / ml * z.hiz * dt, ry / ml * z.hiz * dt); z.adim += dt * z.hiz / 20; }
+    // takılma koruması: uzaktaki bir zombi uzun süre yerinden kıpırdamazsa başka yerde yeniden doğar
+    z.takilT = (z.takilT || 0) + dt;
+    if (z.takilT > 3) {
+        if (z.sonX !== undefined && Math.hypot(z.x - z.sonX, z.y - z.sonY) < 40 && d > 450 && ileri > 0) {
+            z.olu = true;
+            o.kalanDogacak++;
+            if (z.k.boss) o.bossDogdu = false;
+        }
+        z.takilT = 0; z.sonX = z.x; z.sonY = z.y;
+    }
     if (d < z.r + p.r + 6 && z.vurusT <= 0 && p.can > 0) {
-        z.vurusT = z.k.boss ? 1.3 : z.tip === 'dev' ? 1.2 : z.k.kopek ? 0.6 : 0.85;
-        oyuncuHasar(z.hasar, z);
+        z.vurusT = z.k.boss ? 1.3 : z.tip === 'dev' ? 1.2 : z.k.kopek ? 0.8 : 0.85;
+        oyuncuHasar(z.hasar, z, true);
     }
 }
-function oyuncuHasar(miktar, kaynak) {
+function oyuncuHasar(miktar, kaynak, isirik) {
     const o = oyun, p = o.oyuncu;
     if (p.can <= 0 || o.bitti) return;
+    if (isirik) {                     // ısırıktan sonra kısa koruma: sürü aynı anda ısırıp anında öldüremesin
+        if (o.zaman < (p.korumaT || 0)) return;
+        p.korumaT = o.zaman + 0.28;
+    }
     miktar = Math.min(miktar, p.can);
     p.can -= miktar; p.vurulduT = 0.25; p.hasarAlinan += miktar;
     if (kaynak) {
-        const a = Math.atan2(p.y - kaynak.y, p.x - kaynak.x), g = kaynak.k.boss ? 700 : kaynak.tip === 'dev' ? 520 : 200;
+        const a = Math.atan2(p.y - kaynak.y, p.x - kaynak.x), g = kaynak.k.boss ? 600 : kaynak.tip === 'dev' ? 380 : 200;
         p.itmeX += Math.cos(a) * g; p.itmeY += Math.sin(a) * g;
     }
     o.kamera.sarsinti = Math.min(16, o.kamera.sarsinti + 7);
@@ -940,17 +1055,23 @@ function guncelle(dt) {
             if (o.araT <= 0) dalgaBaslat(o.dalga + 1);
         } else {
             o.dogusT -= dt;
-            const tavan = Math.min(50, 16 + o.dalga * 2 + o.L * 2);
+            const tavan = Math.min(32, 13 + o.dalga * 2 + o.L);
             if (o.kalanDogacak > 0 && o.dogusT <= 0 && o.zombiler.length < tavan) {
                 const bossSirasi = o.dalga === o.S.dalga && o.S.boss && !o.bossDogdu && o.kalanDogacak <= Math.ceil(o.toplamDogacak / 2);
                 if (zombiDogur(bossSirasi ? o.S.boss : null)) { o.kalanDogacak--; if (bossSirasi) o.bossDogdu = true; }
                 o.dogusT = Math.max(0.18, 1.2 - o.dalga * 0.07 - o.L * 0.05) * (0.5 + rnd());
             }
             if (o.kalanDogacak === 0 && o.zombiler.length === 0) dalgaBitti();
+            // dalgada az zombi kaldıysa: radarda ve ekran kenarında gösterilir, saklanmayı bırakıp oyuncuya gelir
+            const sonlar = o.kalanDogacak === 0 && o.zombiler.length > 0 && o.zombiler.length <= 3;
+            if (sonlar && !o.sonlarT) { o.sonlarT = o.zaman; if (o.zombiler.length) mesaj(`Son ${o.zombiler.length} zombi! Kırmızı oklar yerlerini gösteriyor`, '#ff8a8a'); }
+            if (!sonlar) o.sonlarT = 0;
+            o.sonZombiler = sonlar;
         }
     }
     o.mesafeT -= dt;
-    if (o.mesafeT <= 0) { o.mesafeT = 0.2; mesafeGuncelle(); }
+    if (o.mesafeT <= 0) { o.mesafeT = 0.15; mesafeGuncelle(); }
+    komsuIzgarasi(o.zombiler);
     for (const z of o.zombiler) if (!z.olu) zombiGuncelle(z, dt);
     o.zombiler = o.zombiler.filter(z => !z.olu);
     // mermiler
@@ -959,10 +1080,10 @@ function guncelle(dt) {
         const hiz = Math.hypot(m.vx, m.vy), n = Math.max(1, Math.ceil(hiz * dt / 12));
         for (let i = 0; i < n && !m.bitti; i++) {
             m.x += m.vx * dt / n; m.y += m.vy * dt / n; m.yol += hiz * dt / n;
-            if (m.yol > m.menzil || (m.alev && hiz < 120)) { m.bitti = true; if (m.roket) patlama(m.x, m.y, 140, m.hasar, 30); break; }
+            if (m.yol > m.menzil || (m.alev && hiz < 120)) { m.bitti = true; if (m.roket) patlama(m.x, m.y, 140, m.hasar, 12); break; }
             const tx = Math.floor(m.x / T), ty = Math.floor(m.y / T), v = karo(tx, ty);
             if (mermiGecmez(v)) {
-                if (m.roket) patlama(m.x - m.vx / hiz * 10, m.y - m.vy / hiz * 10, 140, m.hasar, 30);
+                if (m.roket) patlama(m.x - m.vx / hiz * 10, m.y - m.vy / hiz * 10, 140, m.hasar, 12);
                 else if (v === SANDIK) sandikVur(tx, ty, m.alev ? m.hasar * 2 : m.hasar);
                 if (!m.alev) for (let k = 0; k < 3; k++) parcacik(m.x, m.y, '#bbb', 120, 0.2);
                 m.bitti = true; break;
@@ -970,7 +1091,7 @@ function guncelle(dt) {
             for (const z of o.zombiler) {
                 if (z.olu || m.vurulan.has(z)) continue;
                 if ((z.x - m.x) ** 2 + (z.y - m.y) ** 2 < (z.r + (m.alev ? 12 : 4)) ** 2) {
-                    if (m.roket) { patlama(m.x, m.y, 140, m.hasar, 30); m.bitti = true; break; }
+                    if (m.roket) { patlama(m.x, m.y, 140, m.hasar, 12); m.bitti = true; break; }
                     const l = hiz || 1;
                     zombiVur(z, m.hasar, m.vx / l * m.itme, m.vy / l * m.itme);
                     if (m.alev) z.yanma = 2.2;
@@ -1008,12 +1129,12 @@ function guncelle(dt) {
     k.x = lerp(k.x, p.x, 1 - Math.pow(0.0008, dt)); k.y = lerp(k.y, p.y, 1 - Math.pow(0.0008, dt));
     k.sarsinti = Math.max(0, k.sarsinti - 45 * dt);
     o.akisT -= dt;
-    if (o.akisT <= 0) { o.akisT = 0.25; hudGuncelle(); }
+    if (o.akisT <= 0 || hudKirli) { o.akisT = 0.25; hudYaz(); }
 }
 function dalgaBaslat(n) {
     const o = oyun;
     o.dalga = n;
-    o.kalanDogacak = o.toplamDogacak = Math.round((6 + n * 4) * o.S.adet);
+    o.kalanDogacak = o.toplamDogacak = Math.round((6 + n * 3) * o.S.adet);
     o.dogusT = 0.5;
     const son = n === o.S.dalga;
     bildirim(son ? 'SON DALGA' : `DALGA ${n}`, `${o.kalanDogacak} zombi geliyor` + (son && o.S.boss ? ' · ve bir patron!' : ''), 2200);
@@ -1024,8 +1145,9 @@ function dalgaBitti() {
     const o = oyun, p = o.oyuncu;
     if (o.dalga >= o.S.dalga) { oyunBitti(true); return; }
     o.araT = 9;
-    p.can = Math.min(p.maxCan, p.can + 15);
-    bildirim('DALGA TEMİZLENDİ', `+15 can · ${o.S.dalga - o.dalga} dalga kaldı`, 2600);
+    p.can = Math.min(p.maxCan, p.can + 30);
+    bildirim('DALGA TEMİZLENDİ', `+30 can · ${o.S.dalga - o.dalga} dalga kaldı`, 2600);
+    if (o.L >= 5) esyaKoy({ tur: 'can' }, 200, 500);
     esyaKoy(rastgeleEsya(), 250, 600); esyaKoy({ tur: 'mermi', mermi: SILAHLAR[enIyiSilah()].tur }, 250, 600);
     if (o.dalga % 2 === 0) esyaKoy({ tur: 'bomba' }, 250, 600);
     hudGuncelle(true);
@@ -1047,6 +1169,7 @@ const kanvas = $('oyun');
 const oynaniyor = () => oyun && !oyun.bitti && !oyun.duraklat;
 
 addEventListener('keydown', e => {
+    if (e.target instanceof HTMLInputElement) return;
     if (e.code === 'KeyF' && !e.repeat) { tamEkranDegistir(); return; }
     if (!oyun || oyun.bitti) return;
     if (e.code === 'Escape' || e.code === 'KeyP') { if (!e.repeat) duraklatDegistir(); return; }
@@ -1214,7 +1337,8 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurulumOlayi 
 // Efektler, HUD, ses
 // =====================================================================
 function parcacik(x, y, renk, hiz, omur) {
-    if (oyun.parcaciklar.length > 700) return;
+    if (oyun.parcaciklar.length > KALITE.parcacik) return;
+    if (KALITE.seviye >= 3 && rnd() < 0.5) return;
     const a = rnd() * TAU, v = hiz * (0.3 + rnd() * 0.7);
     oyun.parcaciklar.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, renk, t: 0, omur: omur * (0.6 + rnd() * 0.6), r: 2 + rnd() * 4 });
 }
@@ -1228,13 +1352,19 @@ function mesaj(metin, renk) {
     clearTimeout(mesajZ); mesajZ = setTimeout(() => m.style.opacity = 0, 1600);
 }
 let hudOnceki = '';
+let hudKirli = false;
 function hudGuncelle(zorla) {
+    if (zorla) { hudKirli = true; return; }      // en geç bir sonraki karede yazılır
+    hudYaz();
+}
+function hudYaz() {
+    hudKirli = false;
     if (!oyun) return;
     const o = oyun, p = o.oyuncu;
     const kalan = o.zombiler.length + o.kalanDogacak;
-    const yildiz = yildizHesapla(o.L, p.hasarAlinan);
+    const yildiz = o.devamKullanildi ? 1 : yildizHesapla(o.L, p.hasarAlinan);
     const imza = [Math.ceil(p.can), o.dalga, kalan, p.oldurme, p.secili, p.bomba, yildiz, Math.ceil(o.araT), sahipSilahlar().map(s => p.silahlar[s].mermi).join(','), Object.values(p.yedek).join(',')].join('|');
-    if (!zorla && imza === hudOnceki) return;
+    if (imza === hudOnceki) return;
     hudOnceki = imza;
     $('can-yazi').textContent = Math.ceil(p.can);
     $('can-bar').style.width = (100 * p.can / p.maxCan) + '%';
@@ -1267,10 +1397,24 @@ function silahCubugu() {
 }
 
 let sesBaglam = null, sesAcik = depoOku('zombi_ses', true);
+const sesTampon = {}, sesSon = {};
+let sesAktif = 0;
+function gurultuTamponu(c, sure) {
+    const k = Math.round(sure * 100);
+    if (!sesTampon[k]) {
+        const buf = c.createBuffer(1, Math.ceil(c.sampleRate * sure), c.sampleRate), v = buf.getChannelData(0);
+        for (let i = 0; i < v.length; i++) v[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / v.length, 2);
+        sesTampon[k] = buf;
+    }
+    return sesTampon[k];
+}
 function ses(tur, kaynak) {
     if (!sesAcik || !oyun) return;
     const p = oyun.oyuncu, d = kaynak ? Math.hypot(kaynak.x - p.x, kaynak.y - p.y) : 0;
     if (d > 1000) return;
+    const simdi = performance.now();
+    if (simdi - (sesSon[tur] || 0) < 45 || sesAktif > 18) return;      // aynı ses üst üste binmesin, cihaz yorulmasın
+    sesSon[tur] = simdi;
     const hacim = (1 - d / 1000) * ({ inleme: 0.14, hirla: 0.14, uzi: 0.11, tufek: 0.14, minigun: 0.09, alev: 0.05 }[tur] || 0.22);
     try {
         sesBaglam = sesBaglam || new (window.AudioContext || window.webkitAudioContext)();
@@ -1291,11 +1435,10 @@ function ses(tur, kaynak) {
         if (ayar[0] === 'g') {
             const [, sure, frek] = ayar;
             g.gain.setValueAtTime(hacim * 1.4, t); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
-            const buf = c.createBuffer(1, Math.ceil(c.sampleRate * sure), c.sampleRate), v = buf.getChannelData(0);
-            for (let i = 0; i < v.length; i++) v[i] = (rnd() * 2 - 1) * Math.pow(1 - i / v.length, 2);
-            const src = c.createBufferSource(); src.buffer = buf;
+            const src = c.createBufferSource(); src.buffer = gurultuTamponu(c, sure);
             const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = frek;
             src.connect(f); f.connect(g); src.start(t);
+            sesAktif++; src.onended = () => sesAktif--;
         } else {
             const [, dalga, f0, f1, sure] = ayar;
             g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(hacim, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + sure);
@@ -1303,6 +1446,7 @@ function ses(tur, kaynak) {
             osc.frequency.setValueAtTime(f0 * (tur === 'inleme' || tur === 'hirla' ? 0.8 + rnd() * 0.5 : 1), t); osc.frequency.exponentialRampToValueAtTime(f1, t + sure);
             if (['inleme', 'dalga', 'hirla'].includes(tur)) { const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = tur === 'hirla' ? 23 : 7; lg.gain.value = 12; lfo.connect(lg); lg.connect(osc.frequency); lfo.start(t); lfo.stop(t + sure); }
             osc.connect(g); osc.start(t); osc.stop(t + sure);
+            sesAktif++; osc.onended = () => sesAktif--;
         }
     } catch (e) {}
 }
@@ -1310,20 +1454,76 @@ function sesDurumu() {
     document.querySelectorAll('.ses-btn').forEach(b => b.textContent = b.dataset.kisa ? (sesAcik ? '🔊' : '🔇') : (sesAcik ? '🔊 Ses açık' : '🔇 Ses kapalı'));
 }
 function sesDegistir() { sesAcik = !sesAcik; depoYaz('zombi_ses', sesAcik); sesDurumu(); }
+const KALITE_ADLARI = { otomatik: 'Otomatik', yuksek: 'Yüksek', dusuk: 'Düşük' };
+function kaliteDurumu() { document.querySelectorAll('.kalite-btn').forEach(b => b.textContent = '🎨 Grafik: ' + KALITE_ADLARI[kaliteAyar]); }
+function kaliteDegistir() {
+    kaliteAyar = { otomatik: 'yuksek', yuksek: 'dusuk', dusuk: 'otomatik' }[kaliteAyar];
+    depoYaz('zombi_kalite', kaliteAyar);
+    if (kaliteAyar === 'otomatik') depoYaz('zombi_oto_kalite', null);
+    kaliteKur(kaliteBaslangic()); kaliteDurumu();
+}
 
 // =====================================================================
 // Çizim
 // =====================================================================
-const ctx = kanvas.getContext('2d');
+const ctx = kanvas.getContext('2d', { alpha: false });
 const isik = document.createElement('canvas'), ictx = isik.getContext('2d');
-const ISIK_OLCEK = 0.5;
+// Grafik kalitesi: çözünürlük, ışık katmanı çözünürlüğü ve parçacık sayısı. "Otomatik" modda kare süresine göre ayarlanır.
+const KALITE_SEVIYELERI = [
+    { cozunurluk: 2,    isik: 0.5,  parcacik: 600 },
+    { cozunurluk: 1.5,  isik: 0.5,  parcacik: 450 },
+    { cozunurluk: 1.2,  isik: 0.4,  parcacik: 320 },
+    { cozunurluk: 1,    isik: 0.33, parcacik: 220 },
+    { cozunurluk: 0.8,  isik: 0.25, parcacik: 150 },
+];
+let kaliteAyar = depoOku('zombi_kalite', 'otomatik');           // otomatik | yuksek | dusuk
+const KALITE = { seviye: 1, ...KALITE_SEVIYELERI[1] };
+function kaliteBaslangic() {
+    if (kaliteAyar === 'yuksek') return 0;
+    if (kaliteAyar === 'dusuk') return 3;
+    const kayitli = depoOku('zombi_oto_kalite', null);
+    if (kayitli !== null) return clamp(kayitli, 0, KALITE_SEVIYELERI.length - 1);
+    return dokunmatikCihaz ? 2 : 1;
+}
+function kaliteKur(sv) {
+    sv = clamp(sv, 0, KALITE_SEVIYELERI.length - 1);
+    Object.assign(KALITE, KALITE_SEVIYELERI[sv], { seviye: sv });
+    boyutla();
+}
+const kareOlcum = { toplam: 0, say: 0, t: 0, iyiT: 0 };
+function kareOlc(dt) {
+    if (kaliteAyar !== 'otomatik' || !oyun || oyun.duraklat) return;
+    kareOlcum.toplam += dt; kareOlcum.say++;
+    if (kareOlcum.say < 90) return;
+    const ort = kareOlcum.toplam / kareOlcum.say * 1000;
+    kareOlcum.toplam = kareOlcum.say = 0;
+    if (ort > 22 && KALITE.seviye < KALITE_SEVIYELERI.length - 1) { kaliteKur(KALITE.seviye + 1); depoYaz('zombi_oto_kalite', KALITE.seviye); kareOlcum.iyiT = 0; }
+    else if (ort < 14 && KALITE.seviye > 0) { if (++kareOlcum.iyiT >= 4) { kaliteKur(KALITE.seviye - 1); depoYaz('zombi_oto_kalite', KALITE.seviye); kareOlcum.iyiT = 0; } }
+    else kareOlcum.iyiT = 0;
+}
+const isikResmi = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.6, 'rgba(0,0,0,0.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    return c;
+})();
+const gozResmi = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,90,60,1)'); g.addColorStop(0.18, 'rgba(255,60,40,.95)'); g.addColorStop(0.3, 'rgba(255,20,20,.25)'); g.addColorStop(1, 'rgba(255,0,0,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 32, 32);
+    return c;
+})();
 let ekranW = 0, ekranH = 0, dpr = 1, olcek = 1, miniKatman = null, miniKirli = true;
 function boyutla() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    dpr = Math.min(KALITE.cozunurluk, window.devicePixelRatio || 1);
+    if (KALITE.cozunurluk < 1) dpr = KALITE.cozunurluk;
     ekranW = innerWidth; ekranH = innerHeight;
     kanvas.width = Math.round(ekranW * dpr); kanvas.height = Math.round(ekranH * dpr);
-    isik.width = Math.ceil(ekranW * ISIK_OLCEK); isik.height = Math.ceil(ekranH * ISIK_OLCEK);
+    isik.width = Math.ceil(ekranW * KALITE.isik); isik.height = Math.ceil(ekranH * KALITE.isik);
     olcek = clamp(Math.sqrt(ekranW * ekranH / (1300 * 780)), 0.5, 1.3);
+    haritaOlcekAyarla();
     yonKontrol();
     vitrinCiz();
 }
@@ -1394,6 +1594,7 @@ function kopekCiz(c, z) {
     c.fillStyle = '#2a1a14'; c.beginPath(); c.moveTo(15, -6); c.lineTo(11, -12); c.lineTo(19, -7); c.moveTo(15, 6); c.lineTo(11, 12); c.lineTo(19, 7); c.fill();
     c.fillStyle = '#eee'; c.fillRect(27, -3, 2, 2); c.fillRect(27, 1, 2, 2);
     c.restore();
+    if (z.sprite) return;
     if (z.can < z.maxCan) canCubugu(c, z, 34, 4);
 }
 function zombiCiz(c, z) {
@@ -1415,9 +1616,35 @@ function zombiCiz(c, z) {
     c.fillStyle = ten; c.beginPath(); c.arc(3, 0, 11, 0, TAU); c.fill(); c.strokeStyle = '#0a0c08'; c.lineWidth = 2; c.stroke();
     if (z.tip === 'tukurucu') { c.fillStyle = '#9fe34a'; c.beginPath(); c.arc(12, 0, 4, 0, TAU); c.fill(); }
     c.restore();
+    if (z.sprite) return;
     if (z.yanma > 0) { c.fillStyle = `rgba(255,${(120 + rnd() * 80) | 0},20,.55)`; c.beginPath(); c.arc(z.x + (rnd() - .5) * 10, z.y + (rnd() - .5) * 10, z.r * 0.7, 0, TAU); c.fill(); }
     if (z.k.boss) canCubugu(c, z, 110, 7);
     else if (z.can < z.maxCan) canCubugu(c, z, z.r * 1.8, 4);
+}
+// Zombi sprite önbelleği: her tür için 8 yürüme karesi (+ vurulunca beyaz hâli) bir kez çizilir
+const SPRITE_KARE = 8, SPRITE_OLCEK = 1.5, spriteler = {};
+function zombiSprite(z, kare, beyaz) {
+    const anahtar = z.tip + kare + (beyaz ? 'b' : '');
+    let sp = spriteler[anahtar];
+    if (sp) return sp;
+    const r = z.r, sol = (z.k.kopek ? 42 : r * 1.25 + 6), sag = (z.k.kopek ? 36 : r * 2.2 + 6), ust = (z.k.kopek ? 22 : r * 1.15 + 6);
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil((sol + sag) * SPRITE_OLCEK); cv.height = Math.ceil(ust * 2 * SPRITE_OLCEK);
+    const c = cv.getContext('2d'); c.scale(SPRITE_OLCEK, SPRITE_OLCEK);
+    (z.k.kopek ? kopekCiz : zombiCiz)(c, { x: sol, y: ust, r, k: z.k, tip: z.tip, aci: 0, adim: kare / SPRITE_KARE * TAU, vurulduT: beyaz ? 1 : 0, can: 1, maxCan: 1, sprite: true });
+    sp = spriteler[anahtar] = { cv, ox: sol, oy: ust };
+    return sp;
+}
+function zombiCizHizli(c, z) {
+    const kare = ((Math.floor(z.adim / TAU * SPRITE_KARE) % SPRITE_KARE) + SPRITE_KARE) % SPRITE_KARE;
+    const sp = zombiSprite(z, kare, z.vurulduT > 0);
+    const tit = z.hazirlik > 0 ? (rnd() - .5) * 4 : 0;
+    c.translate(z.x + tit, z.y + tit); c.rotate(z.aci);
+    c.drawImage(sp.cv, -sp.ox, -sp.oy, sp.cv.width / SPRITE_OLCEK, sp.cv.height / SPRITE_OLCEK);
+    c.rotate(-z.aci); c.translate(-z.x - tit, -z.y - tit);
+    if (z.yanma > 0) { c.fillStyle = `rgba(255,${(120 + rnd() * 80) | 0},20,.55)`; c.beginPath(); c.arc(z.x + (rnd() - .5) * 10, z.y + (rnd() - .5) * 10, z.r * 0.7, 0, TAU); c.fill(); }
+    if (z.k.boss) canCubugu(c, z, 110, 7);
+    else if (z.can < z.maxCan) canCubugu(c, z, z.k.kopek ? 34 : z.r * 1.8, 4);
 }
 function esyaCiz(c, e) {
     const z = Math.sin(e.t * 3) * 3;
@@ -1445,13 +1672,14 @@ function ciz() {
     const o = oyun, k = o.kamera, p = o.oyuncu;
     const sx = (rnd() - .5) * k.sarsinti, sy = (rnd() - .5) * k.sarsinti;
     const kx0 = k.x - sx / olcek, ky0 = k.y - sy / olcek;
-    c.fillStyle = '#0b0d0b'; c.fillRect(0, 0, ekranW, ekranH);
+    const kenarda = kx0 - ekranW / 2 / olcek < 0 || ky0 - ekranH / 2 / olcek < 0 || kx0 + ekranW / 2 / olcek > W || ky0 + ekranH / 2 / olcek > W;
+    if (kenarda) { c.fillStyle = '#0b0d0b'; c.fillRect(0, 0, ekranW, ekranH); }
     c.save();
     c.translate(ekranW / 2, ekranH / 2); c.scale(olcek, olcek); c.translate(-kx0, -ky0);
     const gx0 = kx0 - ekranW / 2 / olcek - T, gy0 = ky0 - ekranH / 2 / olcek - T, gw = ekranW / olcek + 2 * T, gh = ekranH / olcek + 2 * T;
     const ekranda = (x, y, pay) => x > gx0 - pay && y > gy0 - pay && x < gx0 + gw + pay && y < gy0 + gh + pay;
     const hx = clamp(gx0, 0, W), hy = clamp(gy0, 0, W), hw = clamp(gx0 + gw, 0, W) - hx, hh = clamp(gy0 + gh, 0, W) - hy;
-    if (hw > 0 && hh > 0) c.drawImage(harita, hx, hy, hw, hh, hx, hy, hw, hh);
+    if (hw > 0 && hh > 0) { const hs = haritaOlcek; c.drawImage(harita, hx * hs, hy * hs, hw * hs, hh * hs, hx, hy, hw, hh); }
     for (const [i, cn] of sandikCan) {
         const x = (i % N) * T, y = ((i / N) | 0) * T;
         if (!ekranda(x, y, T)) continue;
@@ -1468,7 +1696,7 @@ function ciz() {
         c.fillStyle = '#3d4a2a'; c.beginPath(); c.arc(x, y - h, 8, 0, TAU); c.fill();
         c.fillStyle = 'rgba(255,60,40,.6)'; c.beginPath(); c.arc(x, y - h, 3, 0, TAU); c.fill();
     }
-    for (const z of o.zombiler) if (ekranda(z.x, z.y, 60)) zombiCiz(c, z);
+    for (const z of o.zombiler) if (ekranda(z.x, z.y, 60)) zombiCizHizli(c, z);
     if (p.can > 0) insanCiz(c, p.x, p.y, p.aci, p.adim, p.secili, p.vurulduT > 0.15, p.salla);
     else { c.fillStyle = 'rgba(90,0,0,.8)'; c.beginPath(); c.arc(p.x, p.y, 26, 0, TAU); c.fill(); }
     c.lineCap = 'round';
@@ -1512,23 +1740,24 @@ function ciz() {
     c.restore();
 
     // ---------- karanlık ve ışık ----------
-    const L = ISIK_OLCEK;
+    const L = isik.width / ekranW;
     ictx.setTransform(1, 0, 0, 1, 0, 0);
-    ictx.globalCompositeOperation = 'source-over';
-    ictx.clearRect(0, 0, isik.width, isik.height);
-    ictx.fillStyle = 'rgba(3,4,10,0.95)'; ictx.fillRect(0, 0, isik.width, isik.height);
+    ictx.globalCompositeOperation = 'copy';
+    ictx.globalAlpha = 1;
+    ictx.fillStyle = 'rgba(8,3,10,0.95)'; ictx.fillRect(0, 0, isik.width, isik.height);
     ictx.globalCompositeOperation = 'destination-out';
     ictx.setTransform(L * olcek, 0, 0, L * olcek, L * ekranW / 2 - kx0 * L * olcek, L * ekranH / 2 - ky0 * L * olcek);
+    const gx1 = gx0 + gw, gy1 = gy0 + gh;
     const isikYak = (x, y, r, guc) => {
-        const g = ictx.createRadialGradient(x, y, 0, x, y, r);
-        g.addColorStop(0, `rgba(0,0,0,${guc})`); g.addColorStop(0.6, `rgba(0,0,0,${guc * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ictx.fillStyle = g; ictx.beginPath(); ictx.arc(x, y, r, 0, TAU); ictx.fill();
+        if (x + r < gx0 || y + r < gy0 || x - r > gx1 || y - r > gy1 || guc <= 0) return;
+        ictx.globalAlpha = Math.min(1, guc); ictx.drawImage(isikResmi, x - r, y - r, r * 2, r * 2);
     };
     if (p.can > 0) {
         isikYak(p.x, p.y, 190, 0.92);
         const F = 600, A = 0.44, titreme = 0.96 + rnd() * 0.04;
         const g = ictx.createRadialGradient(p.x, p.y, 20, p.x, p.y, F);
         g.addColorStop(0, `rgba(0,0,0,${titreme})`); g.addColorStop(0.65, 'rgba(0,0,0,0.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ictx.globalAlpha = 1;
         ictx.fillStyle = g; ictx.beginPath(); ictx.moveTo(p.x, p.y); ictx.arc(p.x, p.y, F, p.aci - A, p.aci + A); ictx.closePath(); ictx.fill();
     } else isikYak(p.x, p.y, 260, 0.7);
     for (const i of o.isiklar) isikYak(i.x, i.y, i.r, 1 - i.t / i.omur);
@@ -1539,8 +1768,8 @@ function ciz() {
     for (const i of o.isinlar) { isikYak(i.x2, i.y2, 80, 0.6); isikYak((i.x + i.x2) / 2, (i.y + i.y2) / 2, 120, 0.4); }
     for (const z of o.zombiler) if (z.yanma > 0 && ekranda(z.x, z.y, 60)) isikYak(z.x, z.y, 70, 0.6);
     for (const b of o.bombalar) isikYak(lerp(b.sx, b.tx, b.t / b.sure), lerp(b.sy, b.ty, b.t / b.sure), 30, 0.6);
+    ictx.globalAlpha = 1;
     c.drawImage(isik, 0, 0, ekranW, ekranH);
-    c.fillStyle = 'rgba(40,0,10,.12)'; c.fillRect(0, 0, ekranW, ekranH);
 
     // ---------- karanlıkta parlayan gözler ----------
     c.save();
@@ -1566,6 +1795,7 @@ function ciz() {
         c.font = "38px Creepster, Outfit"; c.textAlign = 'center'; c.fillStyle = 'rgba(227,38,47,.85)';
         c.fillText(Math.ceil(o.araT), ekranW / 2, 130);
     }
+    if (o.sonZombiler && p.can > 0) sonZombiOklari(c, kx0, ky0);
     radar(c);
     joystickCiz(c);
     if (!dokunmatikMod && fare.ic && p.can > 0 && !o.duraklat) {
@@ -1574,14 +1804,28 @@ function ciz() {
         c.moveTo(fare.x, fare.y - 16); c.lineTo(fare.x, fare.y - 6); c.moveTo(fare.x, fare.y + 6); c.lineTo(fare.x, fare.y + 16); c.stroke();
     }
 }
+function sonZombiOklari(c, kx0, ky0) {
+    const o = oyun, nabiz = 0.6 + Math.sin(o.zaman * 6) * 0.4;
+    for (const z of o.zombiler) {
+        const ex = (z.x - kx0) * olcek + ekranW / 2, ey = (z.y - ky0) * olcek + ekranH / 2;
+        if (ex > 30 && ey > 30 && ex < ekranW - 30 && ey < ekranH - 30) continue;
+        const a = Math.atan2(ey - ekranH / 2, ex - ekranW / 2);
+        const x = clamp(ex, 34, ekranW - 34), y = clamp(ey, 80, ekranH - 90);
+        c.save(); c.translate(x, y); c.rotate(a); c.globalAlpha = nabiz;
+        c.fillStyle = '#ff3030'; c.beginPath(); c.moveTo(18, 0); c.lineTo(-10, -13); c.lineTo(-4, 0); c.lineTo(-10, 13); c.closePath(); c.fill();
+        c.restore();
+    }
+}
 function gozCiz(c, z, parlak) {
     const kopek = z.k.kopek, olc = kopek ? 0.75 : z.r / 22, ca = Math.cos(z.aci), sa = Math.sin(z.aci);
-    const ileri = kopek ? 20 : 8 * olc, yan = kopek ? 3.5 : 5 * olc;
-    for (const yn of [-1, 1]) {
+    const ileri = kopek ? 20 : 8 * olc, yan = kopek ? 3.5 : 5 * olc, R = 7 * olc;
+    c.globalAlpha = parlak;
+    for (let yn = -1; yn <= 1; yn += 2) {
         const ex = z.x + ca * ileri - sa * yan * yn, ey = z.y + sa * ileri + ca * yan * yn;
-        c.fillStyle = `rgba(255,20,20,${0.18 * parlak})`; c.beginPath(); c.arc(ex, ey, 6 * olc, 0, TAU); c.fill();
-        c.fillStyle = kopek ? `rgba(255,170,40,${0.95 * parlak})` : `rgba(255,70,50,${0.95 * parlak})`; c.beginPath(); c.arc(ex, ey, 2.2 * olc, 0, TAU); c.fill();
+        c.drawImage(gozResmi, ex - R, ey - R, R * 2, R * 2);
+        if (kopek) { c.fillStyle = '#ffb030'; c.fillRect(ex - 1, ey - 1, 2, 2); }
     }
+    c.globalAlpha = 1;
 }
 function radar(c) {
     const o = oyun, p = o.oyuncu, boy = Math.round(clamp(Math.min(ekranW, ekranH) * 0.22, dokunmatikMod ? 80 : 96, 150)), m = boy / W;
@@ -1603,7 +1847,7 @@ function radar(c) {
         c.fillStyle = e.tur === 'silah' ? '#ffcf3a' : e.tur === 'can' ? '#7bd34a' : e.tur === 'bomba' ? '#ff9d2e' : '#9fc3ff';
         c.fillRect(x0 + e.x * m - 1.5, y0 + e.y * m - 1.5, 3, 3);
     }
-    for (const z of o.zombiler) if (dist(z, p) < 900 || z.k.boss) {
+    for (const z of o.zombiler) if (dist(z, p) < 900 || z.k.boss || o.sonZombiler) {
         c.fillStyle = z.k.kopek ? '#ffaa2a' : '#ff2a2a';
         c.beginPath(); c.arc(x0 + z.x * m, y0 + z.y * m, z.k.boss ? 4 : z.tip === 'dev' ? 2.8 : 1.8, 0, TAU); c.fill();
     }
@@ -1655,6 +1899,7 @@ function dongu(simdi) {
     let dt = (simdi - sonZaman) / 1000; sonZaman = simdi;
     if (dt > 0.25) dt = 0.25;
     if (oyun) {
+        kareOlc(dt);
         if (!oyun.duraklat) {
             birikim += dt; let n = 0;
             while (birikim >= ADIM && n++ < 8) { guncelle(ADIM); birikim -= ADIM; }
@@ -1688,7 +1933,8 @@ function oyunBitti(kazandi) {
     const p = o.oyuncu;
     o.sonuc = { kazandi, dalga: Math.max(1, o.dalga), oldurme: p.oldurme, hasar: Math.round(p.hasarAlinan), sure: o.zaman };
     if (kazandi) {
-        o.sonuc.yildiz = yildizHesapla(o.L, o.sonuc.hasar);
+        o.sonuc.yildiz = o.devamKullanildi ? 1 : yildizHesapla(o.L, o.sonuc.hasar);
+        o.sonuc.devam = !!o.devamKullanildi;
         const onceAcik = acikSeviye();
         if (o.sonuc.yildiz > (ilerleme[o.L] || 0)) { ilerleme[o.L] = o.sonuc.yildiz; if (!ben) depoYaz('zombi_ilerleme', ilerleme); }
         const sonraAcik = acikSeviye();
@@ -1696,15 +1942,23 @@ function oyunBitti(kazandi) {
         bildirim('SEVİYE TAMAMLANDI', '', 2000);
         ses('kazan');
         sonucGonder(o);
-    } else bildirim('ÖLDÜN', '', 2000);
+    } else {
+        bildirim('ÖLDÜN', '', 2000);
+        // 2. dalgadan sonra ölünce seviye başına bir kez kaldığın dalgadan devam hakkı
+        if (o.dalga >= 2 && !o.devamKullanildi) {
+            o.devamHakki = { dalga: o.dalga, zaman: o.zaman, oldurme: p.oldurme, hasar: p.hasarAlinan, bomba: Math.max(1, p.bomba),
+                             silahlar: JSON.parse(JSON.stringify(p.silahlar)), yedek: { ...p.yedek }, secili: p.secili };
+        }
+    }
     setTimeout(() => { if (oyun === o) bitisGoster(); }, kazandi ? 1800 : 2200);
 }
 async function sonucGonder(o) {
     const s = o.sonuc;
     if (!ben) { s.kayit = 'misafir'; return; }
     s.kayit = 'bekliyor';
-    const r = await api('/api/zombi/sonuc', { seviye: o.L, hasar: s.hasar, oldurme: s.oldurme, sure: Math.round(s.sure * 10) / 10 });
-    if (r && r.success) { s.kayit = 'tamam'; if (r.ilerleme) ilerlemeAyarla(r.ilerleme); }
+    const hasar = s.devam ? Math.max(s.hasar, o.S.yildiz2 + 1) : s.hasar;
+    const r = await api('/api/zombi/sonuc', { seviye: o.L, hasar, oldurme: s.oldurme, sure: Math.round(s.sure * 10) / 10 });
+    if (r && r.success) { s.kayit = 'tamam'; if (r.oyuncu) ben = r.oyuncu; if (r.ilerleme) ilerlemeAyarla(r.ilerleme); }
     else { s.kayit = 'hata'; s.hata = r && r.error; }
     if (oyun === o && !$('bitis').classList.contains('hidden')) bitisNotu();
 }
@@ -1732,6 +1986,8 @@ function bitisGoster() {
         yeni.appendChild(d);
     }
     $('sonraki-btn').classList.toggle('hidden', !(s.kazandi && o.L < SEVIYE_SAYISI));
+    $('devam-et-btn').classList.toggle('hidden', !o.devamHakki);
+    if (o.devamHakki) $('devam-et-btn').textContent = `↻ ${o.devamHakki.dalga}. DALGADAN DEVAM`;
     $('tekrar-btn').textContent = s.kazandi ? 'TEKRAR' : 'TEKRAR DENE';
     bitisNotu();
 }
@@ -1742,14 +1998,28 @@ function bitisNotu() {
         const a = o.S;
         not = s.yildiz === 3 ? 'Mükemmel! Üç yıldız.' : `${s.yildiz === 1 ? `★★ için en fazla ${a.yildiz2}, ` : ''}★★★ için en fazla ${a.yildiz3} hasar almalısın.`;
         if (o.L === SEVIYE_SAYISI) not = '🏆 Bütün seviyeleri bitirdin! ' + not;
-        if (s.kayit === 'misafir') not += ' İlerlemen bu cihaza kaydedildi; sıralamaya girmek için giriş yap.';
+        if (s.kayit === 'misafir') not += ' İlerlemen bu cihaza kaydedildi. Sıralamaya girmek için menüden kayıt ol; ilerlemen hesabına aktarılır.';
         else if (s.kayit === 'bekliyor') not += ' Kaydediliyor…';
         else if (s.kayit === 'hata') not += ' Sunucuya kaydedilemedi: ' + (s.hata || '');
-    } else not = `${o.S.dalga} dalganın ${s.dalga - 1} tanesini temizledin. Silahları ve mermileri erken topla!`;
+        if (s.devam) not = 'Devam hakkı kullanıldığı için 1 yıldız. Daha çok yıldız için seviyeyi baştan, ölmeden bitir.';
+    } else not = `${o.S.dalga} dalganın ${s.dalga - 1} tanesini temizledin. ` + (o.devamHakki
+        ? 'Silahların korunarak, canın dolu şekilde kaldığın dalgadan bir kez devam edebilirsin (en fazla 1 yıldız).'
+        : 'Silahları ve mermileri erken topla!');
     $('bitis-not').textContent = not;
 }
 $('sonraki-btn').onclick = () => seviyeBaslat(Math.min(SEVIYE_SAYISI, oyun.L + 1));
 $('tekrar-btn').onclick = () => seviyeBaslat(oyun.L);
+$('devam-et-btn').onclick = devamEt;
+function devamEt() {
+    const eski = oyun; if (!eski || !eski.devamHakki) return;
+    const h = eski.devamHakki;
+    seviyeBaslat(eski.L);
+    const o = oyun, p = o.oyuncu;
+    Object.assign(p, { silahlar: h.silahlar, yedek: h.yedek, bomba: h.bomba, oldurme: h.oldurme, hasarAlinan: h.hasar, secili: h.secili });
+    o.devamKullanildi = true; o.zaman = h.zaman; o.dalga = h.dalga - 1; o.araT = 6;
+    silahCubugu(); hudGuncelle(true);
+    bildirim(`${h.dalga}. DALGADAN DEVAM`, 'Silahların seninle · bu kez dikkatli ol', 2600);
+}
 $('menu-btn').onclick = menuyeDon;
 
 function seviyeBaslat(L) {
@@ -1838,11 +2108,21 @@ function envanterCiz() {
 async function liderlikYukle() {
     const l = await api('/api/zombi/liderlik');
     const lk = $('liderlik');
-    if (l && l.success) {
-        lk.innerHTML = l.liste.length ? l.liste.map((u, i) => `<div class="satir"><span class="no">${i + 1}</span><span>${kacis(u.avatar || '🙂')}</span>
-            <span class="ad">${kacis(u.ad)}</span><span class="muted" style="font-size:12px">Seviye ${u.seviye}</span><span class="puan">⭐ ${u.yildiz}</span></div>`).join('')
-            : '<div class="muted">Henüz kimse bir seviye bitirmedi. İlk sen ol!</div>';
-    } else lk.innerHTML = '<div class="muted">Sıralama yüklenemedi.</div>';
+    $('liderlik-ben').textContent = ben ? (l && l.sira ? `Senin sıran: ${l.sira}.` : 'Bir seviye bitirince sıralamaya girersin') : '';
+    if (!(l && l.success)) { lk.innerHTML = '<div class="muted">Sıralama yüklenemedi.</div>'; return; }
+    if (!l.liste.length) { lk.innerHTML = '<div class="muted">Henüz kimse bir seviye bitirmedi. İlk sen ol!</div>'; return; }
+    lk.innerHTML = l.liste.map((u, i) => {
+        const madalya = ['🥇', '🥈', '🥉'][i] || (i + 1);
+        const detay = Array.from({ length: SEVIYE_SAYISI }, (_, k) => {
+            const y = u.seviyeler[k + 1] || 0;
+            return `<div class="${y ? '' : 'yok'}">${k + 1}<b>${y ? '★'.repeat(y) : '–'}</b></div>`;
+        }).join('');
+        return `<div class="satir${u.ben ? ' ben' : ''}"><span class="no">${madalya}</span><span>${kacis(u.avatar || '🧟')}</span>
+            <span class="ad">${kacis(u.ad)}${u.ben ? ' <span class="muted">(sen)</span>' : ''}</span>
+            <span class="sv-rozet">${u.seviye >= SEVIYE_SAYISI ? '🏆 Hepsi bitti' : `Seviye ${u.seviye}`}</span><span class="puan">⭐ ${u.yildiz}</span>
+            <div class="detay hidden">${detay}</div></div>`;
+    }).join('');
+    lk.querySelectorAll('.satir').forEach(el => el.onclick = () => el.querySelector('.detay').classList.toggle('hidden'));
 }
 function ilerlemeAyarla(sunucu) {
     ilerleme = {};
@@ -1852,36 +2132,86 @@ function ilerlemeAyarla(sunucu) {
 function hesapCiz() {
     const h = $('hesap');
     const kur = kurulumOlayi && !uygulamaModu() ? `<button class="btn" id="kur-btn">📲 Yükle</button>` : '';
-    const ortak = `${kur}<button class="btn tamekran-btn">⛶ Tam ekran</button><button class="btn ses-btn" data-kisa="1"></button><a class="btn site-baglanti" href="/">♟ Satranç</a>`;
+    const ortak = `${kur}<button class="btn tamekran-btn">⛶ Tam ekran</button><button class="btn ses-btn" data-kisa="1"></button>`;
     h.innerHTML = ben
-        ? `${ortak}<span class="rozet">${kacis(ben.avatar || '🙂')} ${kacis(ben.ad)}</span><span class="rozet" style="color:var(--yellow)">⭐ ${toplamYildiz()}</span>`
-        : `${ortak}<a class="btn kirmizi site-baglanti" href="/">Giriş yap</a>`;
+        ? `${ortak}<span class="rozet">${kacis(ben.avatar || '🧟')} ${kacis(ben.ad)}</span><span class="rozet" style="color:var(--yellow)">⭐ ${toplamYildiz()}</span><button class="btn" id="cikis-btn">Çıkış</button>`
+        : `${ortak}<button class="btn" id="giris-ac">Giriş</button><button class="btn kirmizi" id="kayit-ac">Kayıt ol</button>`;
     h.querySelector('.tamekran-btn').onclick = tamEkranDegistir;
     h.querySelector('.ses-btn').onclick = sesDegistir;
+    if ($('giris-ac')) { $('giris-ac').onclick = () => hesapPenceresi('giris'); $('kayit-ac').onclick = () => hesapPenceresi('kayit'); }
+    if ($('cikis-btn')) $('cikis-btn').onclick = cikisYap;
     const kb = $('kur-btn'); if (kb) kb.onclick = async () => { kurulumOlayi.prompt(); await kurulumOlayi.userChoice.catch(() => {}); kurulumOlayi = null; hesapCiz(); };
     sesDurumu(); tamEkranDurumu();
-    $('giris-notu').textContent = ben ? '' : 'Misafir olarak oynuyorsun: ilerlemen bu cihaza kaydedilir. Sıralamaya girmek için satranç sitesinden giriş yap.';
+    $('giris-notu').textContent = ben ? '' : 'Misafir olarak oynuyorsun: ilerlemen sadece bu cihazda saklanır. Kayıt olursan ilerlemen hesabına aktarılır ve sıralamada görünürsün.';
 }
+let avatarlar = ['🧟', '💀', '🔦', '🪓', '🎯', '🔥', '🛡️', '⚡'], secilenAvatar = null, formTuru = 'giris';
 async function hesapYukle() {
-    const r = await api('/api/ben');
-    const k = r && r.success ? r.kullanici : null;
-    ben = k ? { ad: k.ad, avatar: k.avatar } : null;
-    if (ben) {
-        const i = await api('/api/zombi/ilerleme');
-        if (i && i.success) ilerlemeAyarla(i.ilerleme);
+    const r = await api('/api/zombi/ben');
+    if (r && r.success) {
+        if (r.avatarlar) avatarlar = r.avatarlar;
+        ben = r.oyuncu;
+        if (ben) ilerlemeAyarla(r.ilerleme);
+        else ilerleme = depoOku('zombi_ilerleme', {});
     }
     hesapCiz(); seviyeleriCiz(); envanterCiz();
 }
+function hesapPenceresi(tur) {
+    formTuru = tur;
+    document.querySelectorAll('.form-sekme button').forEach(b => b.classList.toggle('active', b.dataset.f === tur));
+    document.querySelectorAll('.kayit-alani').forEach(el => el.classList.toggle('hidden', tur !== 'kayit'));
+    $('f-gonder').textContent = tur === 'kayit' ? 'KAYIT OL' : 'GİRİŞ';
+    $('f-sifre').autocomplete = tur === 'kayit' ? 'new-password' : 'current-password';
+    $('f-hata').textContent = '';
+    secilenAvatar = secilenAvatar || avatarlar[Math.floor(Math.random() * avatarlar.length)];
+    $('f-avatarlar').innerHTML = avatarlar.map(a => `<button type="button" class="${a === secilenAvatar ? 'secili' : ''}">${a}</button>`).join('');
+    $('f-avatarlar').querySelectorAll('button').forEach(b => b.onclick = () => { secilenAvatar = b.textContent; hesapPenceresi(formTuru); });
+    const yerel = depoOku('zombi_ilerleme', {}), ys = Object.values(yerel).reduce((a, b) => a + b, 0);
+    $('f-not').textContent = tur === 'kayit'
+        ? (ys ? `Bu cihazdaki ilerlemen (⭐ ${ys}) yeni hesabına aktarılacak. ` : '') + 'Bu hesap sadece Zombi Gecesi içindir. Şifren en az 6 karakter olmalı.'
+        : 'Hesabın yok mu? Üstteki "Kayıt Ol" sekmesine geç.';
+    $('hesap-katman').classList.remove('hidden');
+    setTimeout(() => $('f-ad').focus(), 50);
+}
+document.querySelectorAll('.form-sekme button').forEach(b => b.onclick = () => hesapPenceresi(b.dataset.f));
+$('f-kapat').onclick = () => $('hesap-katman').classList.add('hidden');
+$('hesap-form').onsubmit = async e => {
+    e.preventDefault();
+    const ad = $('f-ad').value.trim(), sifre = $('f-sifre').value;
+    if (!ad || !sifre) { $('f-hata').textContent = 'Oyuncu adı ve şifre gerekli.'; return false; }
+    if (formTuru === 'kayit' && sifre !== $('f-sifre2').value) { $('f-hata').textContent = 'Şifreler aynı değil.'; return false; }
+    $('f-gonder').disabled = true;
+    const r = formTuru === 'kayit'
+        ? await api('/api/zombi/kayit', { ad, sifre, avatar: secilenAvatar, ilerleme: depoOku('zombi_ilerleme', {}) })
+        : await api('/api/zombi/giris', { ad, sifre });
+    $('f-gonder').disabled = false;
+    if (!r || !r.success) { $('f-hata').textContent = (r && r.error) || 'Bir hata oluştu.'; return false; }
+    ben = r.oyuncu;
+    ilerlemeAyarla(r.ilerleme);
+    $('f-sifre').value = $('f-sifre2').value = '';
+    $('hesap-katman').classList.add('hidden');
+    hesapCiz(); seviyeleriCiz(); envanterCiz();
+    if (!$('s-siralama').classList.contains('hidden')) liderlikYukle();
+    return false;
+};
+async function cikisYap() {
+    await api('/api/zombi/cikis', {});
+    ben = null;
+    ilerleme = depoOku('zombi_ilerleme', {});
+    hesapCiz(); seviyeleriCiz(); envanterCiz();
+    if (!$('s-siralama').classList.contains('hidden')) liderlikYukle();
+}
 document.querySelectorAll('#duraklat .ses-btn').forEach(b => b.onclick = sesDegistir);
+document.querySelectorAll('.kalite-btn').forEach(b => b.onclick = kaliteDegistir);
+kaliteDurumu();
 document.addEventListener('visibilitychange', () => { if (document.hidden && oyun && !oyun.bitti) duraklatDegistir(true); sonZaman = performance.now(); });
 $('logo').onclick = () => location.href = '/';
 
-boyutla();
+kaliteKur(kaliteBaslangic());
 seviyeleriCiz(); envanterCiz(); hesapCiz();
 hesapYukle();
 requestAnimationFrame(dongu);
 if (dokunmatikCihaz && !uygulamaModu() && !tamEkranDestek) setTimeout(() => kurulumIpucu(false), 1500);
-window.__zombi = { get oyun() { return oyun; }, seviyeBaslat, guncelle, zombiDogur, ates, esyaAl, hareketEt, silahSec, ilerlemeAyarla, oyunBitti };
+window.__zombi = { get oyun() { return oyun; }, ciz, kaliteKur, SILAHLAR, bombaAt, devamEt, seviyeBaslat, guncelle, zombiDogur, ates, esyaAl, hareketEt, silahSec, ilerlemeAyarla, oyunBitti };
 </script>
 </body>
 </html>

@@ -28,7 +28,12 @@ arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.
 - **Envanter:** açılan ve kilitli bütün silahlar, özellikleriyle
 - **Tam ekran / uygulama modu:** tam ekran düğmesi (telefonda OYNA'ya basınca otomatik), oyun içi duraklatma menüsü,
   "Ana ekrana ekle" ile kendi simgesiyle tam ekran açılan uygulama (`/zombi.webmanifest`, `ikonlar/`)
-- Giriş yapmış oyuncuların ilerlemesi sunucuda saklanır, yıldız sıralaması vardır; misafirlerin ilerlemesi cihazda kalır
+- **Kendi hesap sistemi:** oyunun satranç hesaplarından ayrı üyeliği vardır (`zombi_oyuncular` tablosu, ayrı imzalı
+  `zombi_oturum` çerezi). Kayıt olurken cihazdaki ilerleme hesaba aktarılır. Sıralamada kimin hangi seviyeye ulaştığı ve
+  seviye seviye yıldızları görünür; misafirlerin ilerlemesi cihazda kalır
+- **Devam hakkı:** 2. dalgadan sonra ölününce seviye başına bir kez kaldığı dalgadan devam (en fazla 1 yıldız)
+- **Performans:** cihaza göre kendini ayarlayan grafik kalitesi (Otomatik / Yüksek / Düşük), önbelleğe alınmış zombi
+  çizimleri, ekran ölçeğinde saklanan harita, hazır ışık resimleri, sınırlı ses ve parçacık sayısı
 
 ## Dosyalar
 
