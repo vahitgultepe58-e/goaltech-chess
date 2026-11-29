@@ -261,44 +261,58 @@ class SifreVeEposta(unittest.TestCase):
 
 
 class ZombiGecesi(unittest.TestCase):
-    def test_sayfa(self):
+    def test_sayfa_manifest_ikon(self):
         c = A.app.test_client()
         r = c.get('/zombi')
         self.assertEqual(r.status_code, 200)
         self.assertIn('ZOMBİ'.encode(), r.data)
         self.assertEqual(c.get('/arena').status_code, 302)
+        m = c.get('/zombi.webmanifest')
+        self.assertEqual(m.get_json()['display'], 'fullscreen')
+        for ikon in m.get_json()['icons']:
+            self.assertEqual(c.get(ikon['src']).status_code, 200)
+        self.assertEqual(c.get('/zombi-ikon-7.png').status_code, 404)
 
     def test_misafir_kaydedilmez(self):
-        r = Istemci('ZM0').post('/api/zombi/sonuc', {'dalga': 3, 'oldurme': 20, 'sure': 150, 'zorluk': 'orta'})
-        self.assertTrue(r['success'])
-        self.assertFalse(r['kaydedildi'])
-        self.assertEqual(r['puan'], 400)                      # 20×10 + 2×100
+        r = Istemci('ZM0').post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 10, 'oldurme': 20, 'sure': 120})
+        self.assertFalse(r['success'])
 
-    def test_rekor_ve_siralama(self):
+    def test_seviye_ve_yildiz(self):
         a = Istemci('ZM1')
         A._sinirlar.pop(('kayit', '127.0.0.1'), None)
         self.assertTrue(a.post('/api/kayit', {'ad': 'Hayatta', 'sifre': 'gizliSifre123'})['success'])
         A._sinirlar.pop(('kayit', '127.0.0.1'), None)
-        r = a.post('/api/zombi/sonuc', {'dalga': 5, 'oldurme': 60, 'sure': 300, 'zorluk': 'zor'})
-        self.assertTrue(r['kaydedildi'])
-        self.assertEqual(r['puan'], 1500)                     # (600 + 400) × 1.5
-        self.assertTrue(r['yeni_rekor'])
-        self.assertFalse(a.post('/api/zombi/sonuc', {'dalga': 1, 'oldurme': 1, 'sure': 30, 'zorluk': 'orta'})['success'])  # çok sık
-        A._sinirlar.pop(('zombi', depo.kullanici_ad_ile('Hayatta')['id']))
-        r = a.post('/api/zombi/sonuc', {'dalga': 2, 'oldurme': 5, 'sure': 60, 'zorluk': 'orta'})
-        self.assertEqual(r['rekor'], 1500)                    # daha düşük skor rekoru bozmaz
-        self.assertFalse(r['yeni_rekor'])
+        kid = depo.kullanici_ad_ile('Hayatta')['id']
+        self.assertEqual(a.get('/api/zombi/ilerleme')['ilerleme'], {})
+        # kilitli seviye kaydedilemez
+        self.assertFalse(a.post('/api/zombi/sonuc', {'seviye': 2, 'hasar': 0, 'oldurme': 30, 'sure': 200})['success'])
+        A._sinirlar.pop(('zombi', kid), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 100, 'oldurme': 30, 'sure': 150})
+        self.assertTrue(r['success'])
+        self.assertEqual(r['yildiz'], 2)                      # 36 < 100 <= 108
+        self.assertEqual(r['ilerleme'], {'1': 2})
+        A._sinirlar.pop(('zombi', kid), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 1, 'hasar': 500, 'oldurme': 30, 'sure': 150})
+        self.assertEqual(r['yildiz'], 1)
+        self.assertEqual(r['ilerleme'], {'1': 2})             # en iyi yıldız korunur
+        A._sinirlar.pop(('zombi', kid), None)
+        r = a.post('/api/zombi/sonuc', {'seviye': 2, 'hasar': 20, 'oldurme': 40, 'sure': 160})
+        self.assertEqual(r['yildiz'], 3)
+        self.assertFalse(a.post('/api/zombi/sonuc', {'seviye': 3, 'hasar': 20, 'oldurme': 40, 'sure': 160})['success'])  # çok sık
         l = a.get('/api/zombi/liderlik')
         self.assertEqual(l['liste'][0]['ad'], 'Hayatta')
-        self.assertEqual(l['liste'][0]['en_dalga'], 5)
-        self.assertEqual(l['ben']['rekor'], 1500)
+        self.assertEqual(l['liste'][0]['yildiz'], 5)
+        self.assertEqual(l['liste'][0]['seviye'], 2)
 
     def test_gecersiz_sonuc(self):
-        c = Istemci('ZM2')
-        for govde in ({'dalga': 0, 'zorluk': 'orta'}, {'dalga': 10, 'sure': 20, 'zorluk': 'orta'},
-                      {'dalga': 1, 'oldurme': 5000, 'sure': 60, 'zorluk': 'orta'}, {'dalga': 2, 'sure': 90, 'zorluk': 'yok'},
-                      {'dalga': 'x'}):
-            self.assertFalse(c.post('/api/zombi/sonuc', govde)['success'])
+        a = Istemci('ZM2')
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        a.post('/api/kayit', {'ad': 'Hileci', 'sifre': 'gizliSifre123'})
+        A._sinirlar.pop(('kayit', '127.0.0.1'), None)
+        for govde in ({'seviye': 0, 'oldurme': 5, 'sure': 100}, {'seviye': 11, 'oldurme': 5, 'sure': 100},
+                      {'seviye': 1, 'oldurme': 5, 'sure': 10}, {'seviye': 1, 'oldurme': 0, 'sure': 100},
+                      {'seviye': 'x'}):
+            self.assertFalse(a.post('/api/zombi/sonuc', govde)['success'])
 
 
 if __name__ == '__main__':

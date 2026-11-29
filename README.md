@@ -19,16 +19,16 @@ arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.
 
 `/zombi` adresinde, yukarıdan bakışlı karanlık bir zombi hayatta kalma oyunu.
 
-- Zombiler **dalga dalga** gelir; her dalgada çoğalır ve güçlenir (yürüyen, koşucu, asit tüküren, dev)
-- Gece karanlığında sadece **fenerin** aydınlattığı yer görünür; karanlıkta zombilerin kırmızı gözleri parlar
-- Başlangıçta bıçak ve az mermili tabanca vardır; yerdeki **silahları** (Uzi, Pompalı, Tüfek), **mermileri**,
-  **ilk yardım çantalarını** ve **bombaları** üzerinden geçerek toplarsın. Sandıklardan ve dev zombilerden de eşya çıkar
-- Şarjör ve mermi türleri (hafif, saçma, ağır), doldurma (R), bomba (G)
-- Zorluk: Kolay / Orta / Zor
-- Klavye + fare ve telefonda çift joystick (sol: hareket, sağ: nişan + ateş, dokununca en yakın zombiye nişan)
-- Giriş yapmış oyuncuların **rekorları** sunucuda saklanır, sıralama tablosu vardır
-
-Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca sonucu kaydeder, bu yüzden PythonAnywhere'de sorunsuz çalışır.
+- **10 seviye:** her seviye birkaç dalgadan oluşur ve öncekinden belirgin şekilde zordur. Seviye bitince alınan hasara göre
+  **1–3 yıldız** verilir; bir seviyeyi geçmek sonrakini açar. 5. seviyenin sonunda Dev, 10. seviyenin sonunda Kasap patronu gelir
+- **Zombiler:** yürüyen, koşucu, asit tüküren, dev ve 4. seviyeden itibaren **zombi köpekler**
+  (hızlı, üstüne atılır, nişan alınca yana kaçar)
+- **11 silah**, seviyelerle açılır: Bıçak, Tabanca, Uzi, Pompalı, Tüfek, Keskin Nişancı, Alev Makinesi, Çifte, Minigun,
+  Roketatar, Lazer Tüfeği. Silahlar, mermiler, ilk yardım ve bombalar haritada yerden toplanır
+- **Envanter:** açılan ve kilitli bütün silahlar, özellikleriyle
+- **Tam ekran / uygulama modu:** tam ekran düğmesi (telefonda OYNA'ya basınca otomatik), oyun içi duraklatma menüsü,
+  "Ana ekrana ekle" ile kendi simgesiyle tam ekran açılan uygulama (`/zombi.webmanifest`, `ikonlar/`)
+- Giriş yapmış oyuncuların ilerlemesi sunucuda saklanır, yıldız sıralaması vardır; misafirlerin ilerlemesi cihazda kalır
 
 ## Dosyalar
 
@@ -43,6 +43,7 @@ Oyun tamamen tarayıcıda çalışır (WebSocket gerekmez); sunucu yalnızca son
 | `yonetim.html` | Yönetim paneli |
 | `index.html` | Arayüz |
 | `zombi.html` | Zombi Gecesi oyunu (canvas) |
+| `ikonlar/` | Zombi Gecesi uygulama simgeleri |
 | `tests/` | Otomatik testler |
 
 ## Yerelde çalıştırma
@@ -62,7 +63,7 @@ python -m unittest discover -s tests -v
 
 ## PythonAnywhere'de yayınlama
 
-1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html`, `zombi.html` ve `yonetim.html` dosyalarını **aynı klasöre** yükleyin.
+1. `app.py`, `kurallar.py`, `bot.py`, `oyun.py`, `depo.py`, `eposta.py`, `index.html`, `zombi.html` ve `yonetim.html` dosyalarını ve `ikonlar/` klasörünü **aynı klasöre** yükleyin.
 2. **Web** sekmesindeki WSGI dosyasında uygulamanın `from app import app as application` şeklinde yüklendiğinden emin olun.
 3. **Reload** düğmesine basın.
 

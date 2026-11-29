@@ -80,7 +80,8 @@ def kur():
     for sutun, tanim in (('son_giris', 'REAL'), ('eposta', 'TEXT'), ('eposta_dogrulandi', 'INTEGER DEFAULT 0'),
                          ('oturum_surum', 'INTEGER DEFAULT 0'), ('avatar', 'TEXT'),
                          ('zombi_rekor', 'INTEGER DEFAULT 0'), ('zombi_en_dalga', 'INTEGER DEFAULT 0'),
-                         ('zombi_mac', 'INTEGER DEFAULT 0'), ('zombi_oldurme', 'INTEGER DEFAULT 0')):
+                         ('zombi_mac', 'INTEGER DEFAULT 0'), ('zombi_oldurme', 'INTEGER DEFAULT 0'),
+                         ('zombi_yildiz', 'INTEGER DEFAULT 0'), ('zombi_seviye', 'INTEGER DEFAULT 0')):
         if sutun not in sutunlar:
             con.execute(f"ALTER TABLE kullanicilar ADD COLUMN {sutun} {tanim}")
     if 'avatar' not in {r['name'] for r in con.execute("PRAGMA table_info(kuyruk)")}:
@@ -92,11 +93,11 @@ def kur():
             ozet TEXT PRIMARY KEY, kullanici_id INTEGER NOT NULL, amac TEXT NOT NULL, eposta TEXT,
             son REAL NOT NULL, kullanildi INTEGER DEFAULT 0, olusturma REAL
         );
-        CREATE TABLE IF NOT EXISTS zombi_oyunlar (
-            id INTEGER PRIMARY KEY AUTOINCREMENT, kullanici_id INTEGER NOT NULL, zorluk TEXT,
-            dalga INTEGER, oldurme INTEGER, sure REAL, puan INTEGER, tarih REAL
+        CREATE TABLE IF NOT EXISTS zombi_seviyeler (
+            kullanici_id INTEGER NOT NULL, seviye INTEGER NOT NULL, yildiz INTEGER NOT NULL,
+            en_iyi_sure REAL, en_az_hasar INTEGER, tamamlama INTEGER DEFAULT 1, tarih REAL,
+            PRIMARY KEY (kullanici_id, seviye)
         );
-        CREATE INDEX IF NOT EXISTS zombi_oyunlar_kullanici ON zombi_oyunlar(kullanici_id);
     """)
 
 
@@ -305,23 +306,32 @@ def liderlik(limit=50):
 # ---------------------------------------------------------------------
 # Zombi Gecesi (hayatta kalma oyunu)
 # ---------------------------------------------------------------------
-def zombi_sonuc_ekle(kid, zorluk, dalga, oldurme, sure, puan):
-    """Oyunu kaydeder, rekorları günceller; (rekor, yeni_rekor_mu) döndürür."""
+def zombi_ilerleme(kid):
+    """{seviye: yıldız} sözlüğü."""
+    return {r['seviye']: r['yildiz'] for r in baglanti().execute(
+        "SELECT seviye, yildiz FROM zombi_seviyeler WHERE kullanici_id = ?", (kid,))}
+
+
+def zombi_seviye_kaydet(kid, seviye, yildiz, sure, hasar, oldurme):
+    """Tamamlanan seviyeyi kaydeder (en iyi yıldız saklanır); güncel ilerlemeyi döndürür."""
     with islem() as con:
-        r = con.execute("SELECT zombi_rekor FROM kullanicilar WHERE id = ?", (kid,)).fetchone()
-        eski = (r['zombi_rekor'] or 0) if r else 0
-        con.execute("UPDATE kullanicilar SET zombi_rekor = MAX(COALESCE(zombi_rekor, 0), ?), "
-                    "zombi_en_dalga = MAX(COALESCE(zombi_en_dalga, 0), ?), zombi_mac = COALESCE(zombi_mac, 0) + 1, "
-                    "zombi_oldurme = COALESCE(zombi_oldurme, 0) + ? WHERE id = ?", (puan, dalga, oldurme, kid))
-        con.execute("INSERT INTO zombi_oyunlar (kullanici_id, zorluk, dalga, oldurme, sure, puan, tarih) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)", (kid, zorluk, dalga, oldurme, sure, puan, time.time()))
-        return max(eski, puan), puan > eski
+        con.execute("""
+            INSERT INTO zombi_seviyeler (kullanici_id, seviye, yildiz, en_iyi_sure, en_az_hasar, tarih) VALUES (?, ?, ?, ?, ?, ?)
+            ON CONFLICT(kullanici_id, seviye) DO UPDATE SET
+                yildiz = MAX(yildiz, excluded.yildiz), en_iyi_sure = MIN(en_iyi_sure, excluded.en_iyi_sure),
+                en_az_hasar = MIN(en_az_hasar, excluded.en_az_hasar), tamamlama = tamamlama + 1, tarih = excluded.tarih
+        """, (kid, seviye, yildiz, sure, hasar, time.time()))
+        r = con.execute("SELECT COALESCE(SUM(yildiz), 0) AS y, COALESCE(MAX(seviye), 0) AS s FROM zombi_seviyeler WHERE kullanici_id = ?",
+                        (kid,)).fetchone()
+        con.execute("UPDATE kullanicilar SET zombi_yildiz = ?, zombi_seviye = ?, zombi_mac = COALESCE(zombi_mac, 0) + 1, "
+                    "zombi_oldurme = COALESCE(zombi_oldurme, 0) + ? WHERE id = ?", (r['y'], r['s'], oldurme, kid))
+    return zombi_ilerleme(kid)
 
 
 def zombi_liderlik(limit=50):
     return [dict(r) for r in baglanti().execute(
-        "SELECT ad, avatar, zombi_rekor AS rekor, zombi_en_dalga AS en_dalga, zombi_mac AS mac, zombi_oldurme AS oldurme "
-        "FROM kullanicilar WHERE zombi_mac > 0 ORDER BY zombi_rekor DESC, zombi_en_dalga DESC LIMIT ?", (limit,))]
+        "SELECT ad, avatar, zombi_yildiz AS yildiz, zombi_seviye AS seviye, zombi_oldurme AS oldurme "
+        "FROM kullanicilar WHERE zombi_yildiz > 0 ORDER BY zombi_yildiz DESC, zombi_seviye DESC, zombi_oldurme DESC LIMIT ?", (limit,))]
 
 
 # ---------------------------------------------------------------------

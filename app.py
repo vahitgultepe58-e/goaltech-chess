@@ -235,53 +235,95 @@ def arena_yonlendir():
     return redirect('/zombi')
 
 
+ZOMBI_IKONLAR = (180, 192, 512)
+
+
+@app.route('/zombi.webmanifest')
+def zombi_manifest():
+    yanit = jsonify({
+        'name': 'Zombi Gecesi', 'short_name': 'Zombi Gecesi', 'lang': 'tr',
+        'description': 'Karanlıkta zombilere karşı hayatta kalma oyunu',
+        'start_url': '/zombi', 'scope': '/zombi', 'display': 'fullscreen', 'orientation': 'landscape',
+        'background_color': '#07090c', 'theme_color': '#07090c',
+        'icons': [{'src': f'/zombi-ikon-{b}.png', 'sizes': f'{b}x{b}', 'type': 'image/png', 'purpose': 'any maskable'}
+                  for b in ZOMBI_IKONLAR],
+    })
+    yanit.headers['Content-Type'] = 'application/manifest+json'
+    return yanit
+
+
+@app.route('/zombi-ikon-<int:boyut>.png')
+def zombi_ikon(boyut):
+    if boyut not in ZOMBI_IKONLAR:
+        return hata('Bulunamadı', 404)
+    yanit = send_file(os.path.join(KLASOR, 'ikonlar', f'zombi-{boyut}.png'), mimetype='image/png')
+    yanit.headers['Cache-Control'] = 'public, max-age=604800'
+    return yanit
+
+
 # =====================================================================
-# Zombi Gecesi: oyun tarayıcıda çalışır, sunucu sonucu ve rekorları saklar
+# Zombi Gecesi: oyun tarayıcıda çalışır; sunucu seviye ilerlemesini, yıldızları ve sıralamayı saklar
 # =====================================================================
-ZOMBI_ZORLUK_CARPAN = {'kolay': 0.5, 'orta': 1.0, 'zor': 1.5}
+ZOMBI_SEVIYE_SAYISI = 10
 
 
-def zombi_puani(dalga, oldurme, zorluk):
-    return round((oldurme * 10 + max(0, dalga - 1) * 100) * ZOMBI_ZORLUK_CARPAN[zorluk])
+def zombi_dalga_sayisi(seviye):
+    return 2 + -(-seviye // 3)                     # 3,3,3,4,4,4,5,5,5,6 (zombi.html ile aynı)
 
 
-def zombi_ust_sinir(dalga):
-    """`dalga`ya kadar doğabilecek en fazla zombi puanı (dev zombi 3 sayılır)."""
-    return sum(round((7 + n * 5) * 1.25) for n in range(1, dalga + 1)) * 3
+def zombi_yildiz(seviye, hasar):
+    """zombi.html'deki yildizHesapla ile aynı: az hasar alan daha çok yıldız alır."""
+    if hasar <= 30 + seviye * 6:
+        return 3
+    if hasar <= 90 + seviye * 18:
+        return 2
+    return 1
+
+
+def zombi_en_kisa_sure(seviye):
+    # 7 sn hazırlık + dalgalar arası 9'ar sn mola + her dalgaya en az 5 sn
+    d = zombi_dalga_sayisi(seviye)
+    return 7 + (d - 1) * 9 + d * 5
 
 
 @app.route('/api/zombi/sonuc', methods=['POST'])
 def api_zombi_sonuc():
     v = veri()
     try:
-        dalga = int(v.get('dalga'))
+        seviye = int(v.get('seviye'))
+        hasar = int(round(float(v.get('hasar') or 0)))
         oldurme = int(v.get('oldurme') or 0)
         sure = float(v.get('sure') or 0)
     except (TypeError, ValueError):
         return hata('Geçersiz sonuç')
-    zorluk = v.get('zorluk')
-    if zorluk not in ZOMBI_ZORLUK_CARPAN or not 1 <= dalga <= 500 or not 0 <= sure <= 6 * 3600 \
-            or not 0 <= oldurme <= zombi_ust_sinir(dalga) or sure < (dalga - 1) * 12:
+    if not 1 <= seviye <= ZOMBI_SEVIYE_SAYISI or not 0 <= hasar <= 100000 or not 1 <= oldurme <= 5000 \
+            or not zombi_en_kisa_sure(seviye) <= sure <= 4 * 3600:
         return hata('Geçersiz sonuç')
-    puan = zombi_puani(dalga, oldurme, zorluk)
     k = aktif_kullanici()
     if not k:
-        return tamam(kaydedildi=False, puan=puan)
+        return hata('Giriş yapmalısın', 401)
+    ilerleme = depo.zombi_ilerleme(k['id'])
+    if seviye > 1 and ilerleme.get(seviye - 1, 0) < 1:
+        return hata('Bu seviye henüz açılmamış')
     if cok_sik_mi(('zombi', k['id']), 1, 10):
         return hata('Çok sık sonuç gönderildi')
-    rekor, yeni = depo.zombi_sonuc_ekle(k['id'], zorluk, dalga, oldurme, round(sure, 1), puan)
-    olay('zombi', f'{dalga}. dalga, {oldurme} zombi, {puan} puan ({zorluk})', kullanici=k)
-    return tamam(kaydedildi=True, puan=puan, rekor=rekor, yeni_rekor=yeni)
+    yildiz = zombi_yildiz(seviye, hasar)
+    ilerleme = depo.zombi_seviye_kaydet(k['id'], seviye, yildiz, round(sure, 1), hasar, oldurme)
+    olay('zombi', f'Seviye {seviye} tamamlandı: {yildiz} yıldız, {oldurme} zombi, {hasar} hasar', kullanici=k)
+    return tamam(yildiz=yildiz, ilerleme=ilerleme)
+
+
+@app.route('/api/zombi/ilerleme')
+def api_zombi_ilerleme():
+    k = aktif_kullanici()
+    if not k:
+        return hata('Giriş yapmalısın', 401)
+    return tamam(ilerleme=depo.zombi_ilerleme(k['id']))
 
 
 @app.route('/api/zombi/liderlik')
 def api_zombi_liderlik():
-    k = aktif_kullanici()
-    ben = None
-    if k:
-        ben = {'ad': k['ad'], 'avatar': k.get('avatar'), 'rekor': k.get('zombi_rekor') or 0,
-               'en_dalga': k.get('zombi_en_dalga') or 0, 'mac': k.get('zombi_mac') or 0}
-    return tamam(liste=depo.zombi_liderlik(), ben=ben)
+    return tamam(liste=depo.zombi_liderlik())
 
 
 # =====================================================================
