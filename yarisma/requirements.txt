@@ -1,0 +1,2 @@
+Flask>=3.0,<4
+anthropic>=2.0     # isteğe bağlı: yapay zekâ ile yeni soru üretimi

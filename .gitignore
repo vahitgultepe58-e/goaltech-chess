@@ -5,3 +5,6 @@ goaltech_chess.db-*
 .gizli_anahtar
 yoneticiler.txt
 eposta_ayar.json
+yarisma/yarisma.db
+yarisma/yarisma.db-*
+anthropic_anahtar.txt
