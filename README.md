@@ -1,6 +1,6 @@
 # Goaltech Chess
 
-> Bu repoda ayrıca arkadaşlar arası bilgi yarışması **Kafa Kafaya** da var: [`yarisma/`](yarisma/README.md) — PythonAnywhere'de `/yarisma/` adresinde çalışır.
+> Bu repoda ayrıca arkadaşlar arası blöf ve bilgi oyunu **E zaten** de var: [`yarisma/`](yarisma/README.md) — PythonAnywhere'de `/yarisma/` adresinde çalışır.
 
 Tarayıcıda oynanan çok oyunculu satranç: çevrimiçi eşleşme, puanlı oyunlar (Elo), bilgisayara karşı oyun,
 arkadaşla davet linkiyle oyun, izleyici modu, sohbet ve maç tekrarı.

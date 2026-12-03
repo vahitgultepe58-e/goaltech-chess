@@ -1,4 +1,4 @@
-"""Kafa Kafaya — arkadaşlar arası bilgi yarışması (Flask sunucusu).
+"""E zaten — arkadaşlar arası blöf ve bilgi oyunu (Flask sunucusu).
 
 Çalıştırma:  python app.py   ->  http://localhost:5001
 """
@@ -14,14 +14,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import kk_depo as depo
 import kk_oyun as O
 import kk_sorular as S
-import kk_yapay_zeka as AI
 
 KLASOR = os.path.dirname(os.path.abspath(__file__))
 AVATARLAR = ['🦊', '🦁', '🐯', '🐺', '🐻', '🐼', '🐨', '🐸', '🐙', '🦉', '🦄', '🐲', '🐵', '🐧', '🐢', '🦈',
              '🐝', '🦋', '🐬', '🦅', '🐱', '🐶', '🐰', '🦔']
 AD_DESENI = re.compile(r'^[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{2,20}$')
-OTOMATIK_URETIM_ESIGI = 60       # bir kategoride görülmemiş bilgi sayısı bunun altına düşerse yapay zekâ devreye girer
-_son_otomatik = {'zaman': 0}
 
 
 def _gizli_anahtar():
@@ -40,7 +37,7 @@ def _gizli_anahtar():
 
 
 app = Flask(__name__)
-app.config.update(SECRET_KEY=_gizli_anahtar(), SESSION_COOKIE_NAME='kafakafaya',
+app.config.update(SECRET_KEY=_gizli_anahtar(), SESSION_COOKIE_NAME='ezaten',
                   SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE='Lax',
                   PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 120)
 app.json.sort_keys = False         # modlar/kategoriler tanımlandığı sırayla gitsin
@@ -88,8 +85,8 @@ def yonetici_gerekli(fn):
 def kullanici_ozet(k):
     return {'id': k['id'], 'ad': k['ad'], 'avatar': k['avatar'], 'yonetici': bool(k['yonetici']),
             'cevrimici': depo.cevrimici_mi(k), 'oyun': k['oyun'], 'galibiyet': k['galibiyet'],
-            'toplam_puan': k['toplam_puan'], 'dogru': k['dogru'], 'yanlis': k['yanlis'],
-            'en_uzun_seri': k['en_uzun_seri']}
+            'toplam_puan': k['toplam_puan'], 'bulma': k['dogru'], 'kanma': k['yanlis'],
+            'kandirma': k['en_uzun_seri']}
 
 
 # --- sayfa ----------------------------------------------------------------------------------------
@@ -173,7 +170,7 @@ def ozet(k):
     for o in depo.aktif_oyunlar(k['id']):
         p = next(p for p in o['oyuncular'] if p['id'] == k['id'])
         if not p['ayrildi']:
-            aktif.append({'id': o['id'], 'mod': O.MODLAR[o['mod']]['ad'], 'durum': o['durum'],
+            aktif.append({'id': o['id'], 'durum': o['durum'],
                           'oyuncular': [x['ad'] for x in o['oyuncular']]})
     return tamam(kullanici=kullanici_ozet(k), arkadaslar=arkadaslar, davetler=depo.bekleyen_davetler(k['id']),
                  aktif_oyunlar=aktif)
@@ -181,11 +178,8 @@ def ozet(k):
 
 @app.get('/api/sabitler')
 def sabitler():
-    return tamam(
-        modlar=O.MODLAR, soru_sayilari=O.SORU_SAYILARI, sureler=O.SURELER,
-        kategoriler={k: {'ad': v[0], 'simge': v[1]} for k, v in S.KATEGORILER.items()},
-        varsayilan_kategoriler=S.VARSAYILAN_KATEGORILER, yapay_zeka=AI.aktif_mi(),
-    )
+    return tamam(tur_sayilari=O.TUR_SAYILARI, yalan_sureleri=O.YALAN_SURELERI, secim_sureleri=O.SECIM_SURELERI,
+                 kategoriler={k: {'ad': v[0], 'simge': v[1]} for k, v in S.KATEGORILER.items()})
 
 
 # --- oyun -------------------------------------------------------------------------------------------
@@ -202,7 +196,7 @@ def _oyun_islem(oid, fn):
 @giris_gerekli
 def oyun_olustur(k):
     d = veri()
-    o = O.yeni_oyun(k, d.get('mod', 'klasik'), d.get('ayar') or {})
+    o = O.yeni_oyun(k, d.get('ayar') or {})
     while depo.oyun_oku(o['id']):
         o['id'] = O._kod()
     depo.oyun_kaydet_yeni(o)
@@ -219,8 +213,6 @@ def oyun_durum(k, oid):
     oyun, _ = _oyun_islem(oid.upper(), lambda o: None)
     if not oyun:
         return hata('Oyun bulunamadı.', 404)
-    if oyun['durum'] == 'bitti':
-        _otomatik_uretim_kontrol(oyun)
     return tamam(oyun=O.gorunum(oyun, k['id']))
 
 
@@ -228,8 +220,7 @@ def oyun_durum(k, oid):
 @giris_gerekli
 def oyun_katil(k, oid):
     def fn(o):
-        ok, mesaj = O.katil(o, k)
-        return mesaj
+        return O.katil(o, k)
     oyun, mesaj = _oyun_islem(oid.upper(), fn)
     if not oyun:
         return hata('Bu kodla bir oyun yok.', 404)
@@ -286,23 +277,6 @@ def oyun_baslat(k, oid):
     return _kurucu_islem(k, oid, lambda o: O.baslat(o))
 
 
-@app.post('/api/oyun/<oid>/takim')
-@giris_gerekli
-def oyun_takim(k, oid):
-    hedef = veri().get('kullanici_id', k['id'])
-
-    def fn(o):
-        if o['durum'] != 'lobi':
-            return 'Oyun başladı.'
-        if hedef != k['id'] and o['kurucu_id'] != k['id']:
-            return 'Başkasının takımını yalnızca kurucu değiştirebilir.'
-        O.takim_degistir(o, hedef)
-    oyun, mesaj = _oyun_islem(oid.upper(), fn)
-    if not oyun:
-        return hata('Oyun bulunamadı.', 404)
-    return hata(mesaj) if mesaj else tamam(oyun=O.gorunum(oyun, k['id']))
-
-
 def _oyuncu_islem(k, oid, fn):
     oyun, mesaj = _oyun_islem(oid.upper(), fn)
     if not oyun:
@@ -312,25 +286,24 @@ def _oyuncu_islem(k, oid, fn):
     return tamam(oyun=O.gorunum(oyun, k['id']))
 
 
-@app.post('/api/oyun/<oid>/cevap')
+@app.post('/api/oyun/<oid>/yalan')
 @giris_gerekli
-def oyun_cevap(k, oid):
-    secim = veri().get('secim')
-    return _oyuncu_islem(k, oid, lambda o: O.cevapla(o, k['id'], secim))
+def oyun_yalan(k, oid):
+    metin = veri().get('metin')
+    return _oyuncu_islem(k, oid, lambda o: O.yalan_yaz(o, k['id'], metin))
 
 
-@app.post('/api/oyun/<oid>/joker')
+@app.post('/api/oyun/<oid>/sec')
 @giris_gerekli
-def oyun_joker(k, oid):
-    tur = veri().get('tur')
-    return _oyuncu_islem(k, oid, lambda o: O.joker(o, k['id'], tur)[0])
+def oyun_sec(k, oid):
+    sid = veri().get('secenek')
+    return _oyuncu_islem(k, oid, lambda o: O.sec(o, k['id'], sid))
 
 
-@app.post('/api/oyun/<oid>/kategori')
+@app.post('/api/oyun/<oid>/devam')
 @giris_gerekli
-def oyun_kategori(k, oid):
-    kat = veri().get('kategori')
-    return _oyuncu_islem(k, oid, lambda o: O.kategori_sec(o, k['id'], kat))
+def oyun_devam(k, oid):
+    return _oyuncu_islem(k, oid, lambda o: O.devam(o, k['id']))
 
 
 @app.post('/api/oyun/<oid>/ayril')
@@ -346,7 +319,7 @@ def oyun_rovans(k, oid):
     eski = depo.oyun_oku(oid.upper())
     if not eski or not any(p['id'] == k['id'] for p in eski['oyuncular']):
         return hata('Oyun bulunamadı.', 404)
-    o = O.yeni_oyun(k, eski['mod'], dict(eski['ayar']))
+    o = O.yeni_oyun(k, dict(eski['ayar']))
     depo.oyun_kaydet_yeni(o)
     for p in eski['oyuncular']:
         if p['id'] != k['id']:
@@ -358,20 +331,12 @@ def oyun_rovans(k, oid):
 @app.get('/api/havuz')
 @giris_gerekli
 def havuz(k):
-    """Her kategoride benim (ve istenirse grubun) görmediği bilgi sayısı."""
-    idler = [k['id']]
-    if request.args.get('grup'):
-        idler = [x['id'] for x in depo.kullanicilar()]
-    gorulen = depo.gorulen_bilgiler(idler)
-    ek = O.ek_havuz()
-    dd = depo.devre_disi_bilgiler()
-    sonuc = {}
-    for kat, (ad, simge) in S.KATEGORILER.items():
-        sonuc[kat] = {'ad': ad, 'simge': simge, 'kalan': S.kalan_sayisi(kat, gorulen, ek, dd),
-                      'sonsuz': kat in S.URETKENLER}
-    return tamam(kategoriler=sonuc, gorulen=depo.gorulen_sayisi(k['id']),
-                 toplam=S.toplam_bilgi_sayisi() + len(ek), ek=depo.ek_soru_sayilari(),
-                 istatistik=depo.istatistikler(k['id']))
+    """Her kategoride bu grubun (ya da yalnızca benim) henüz görmediği soru sayısı."""
+    idler = [k['id']] if request.args.get('ben') else [x['id'] for x in depo.kullanicilar()]
+    kalan = S.kalan_sayisi(depo.gorulen_bilgiler(idler), O.ek_havuz(), depo.devre_disi_bilgiler())
+    return tamam(kategoriler={kat: {'ad': ad, 'simge': simge, 'kalan': kalan.get(kat, 0)}
+                              for kat, (ad, simge) in S.KATEGORILER.items()},
+                 gorulen=depo.gorulen_sayisi(k['id']), toplam=len(S.tum_sorular(O.ek_havuz())))
 
 
 @app.get('/api/gecmis')
@@ -397,11 +362,10 @@ def son_oyunlar(k):
     for o in depo.son_oyunlar(k['id']):
         if (o.get('sonuc') or {}).get('iptal'):
             continue
-        sira, takimlar = O.siralama(o)
-        liste.append({'id': o['id'], 'mod': O.MODLAR[o['mod']]['ad'], 'zaman': o.get('baslangic') or o['olusturma'],
+        sira = O.siralama(o)
+        liste.append({'id': o['id'], 'zaman': o.get('baslangic') or o['olusturma'],
                       'oyuncular': [{'ad': p['ad'], 'avatar': p['avatar'], 'puan': p['puan']} for p in sira],
-                      'kazananlar': (o.get('sonuc') or {}).get('kazananlar', []), 'takimlar': takimlar,
-                      'soru_sayisi': o['soru_no']})
+                      'kazananlar': (o.get('sonuc') or {}).get('kazananlar', []), 'tur_sayisi': len(o['sorular'])})
     return tamam(liste=liste)
 
 
@@ -410,25 +374,23 @@ def son_oyunlar(k):
 @giris_gerekli
 def soru_ekle(k):
     d = veri()
-    metin = (d.get('metin') or '').strip()
-    dogru = (d.get('dogru') or '').strip()
-    yanlislar = [str(y).strip() for y in (d.get('yanlislar') or []) if str(y).strip()]
+    metin = ' '.join((d.get('metin') or '').split())
+    cevap = ' '.join((d.get('cevap') or '').split())
+    kabul = [x.strip() for x in str(d.get('kabul') or '').split('|') if x.strip()][:6]
     kategori = d.get('kategori') if d.get('kategori') in S.KATEGORILER else 'arkadas'
-    if len(metin) < 8 or not dogru or len(yanlislar) < 3:
-        return hata('Soru, doğru cevap ve 3 yanlış şık gerekli.')
-    if len(metin) > 300 or any(len(x) > 120 for x in [dogru] + yanlislar):
-        return hata('Soru ya da şıklar çok uzun.')
-    if len({dogru.lower(), *[y.lower() for y in yanlislar[:3]]}) < 4:
-        return hata('Şıklar birbirinden farklı olmalı.')
-    benzer = next((s for s in S.BANKA + O.ek_havuz() if S.benzerlik(metin, s['metin']) > 0.75), None)
+    if len(metin) < 10 or not cevap:
+        return hata('Soru ve doğru cevap gerekli.')
+    if len(metin) > 300 or len(cevap) > 60:
+        return hata('Soru ya da cevap çok uzun (cevap kısa olmalı ki yalanların arasında sırıtmasın).')
+    benzer = next((s for s in S.tum_sorular(O.ek_havuz()) if S.benzerlik(metin, s['metin']) > 0.75), None)
     if benzer:
         return hata('Bu soruya çok benzeyen bir soru zaten var: "' + benzer['metin'] + '"')
-    s = S.soru(kategori, metin, dogru, yanlislar[:3], kaynak='arkadas')
-    s['bilgi'] = 'ark:' + s['bilgi'].split(':', 1)[1]
+    bilgi = 'ark:' + S.bilgi_anahtari(metin)
+    s = {'id': bilgi, 'bilgi': bilgi, 'kategori': kategori, 'metin': metin, 'dogru': cevap, 'yanlislar': kabul}
     if not depo.ek_soru_ekle(s, 'arkadas', k['id']):
         return hata('Bu soru zaten eklenmiş.')
-    # Yazan kişi cevabı bildiği için bu soru ona hiç sorulmaz
-    depo.gorulen_ekle([(k['id'], s['bilgi'], s['id'], kategori, metin, dogru, dogru, 1)])
+    # Yazan kişi cevabı bildiği için bu soru ona (ve onun olduğu oyunlara) hiç gelmez
+    depo.gorulen_ekle([(k['id'], bilgi, bilgi, kategori, metin, cevap, cevap, 1)])
     O.ek_havuzu_yenile()
     return tamam()
 
@@ -447,8 +409,7 @@ def bildir(k):
 @yonetici_gerekli
 def yonetim(k):
     return tamam(bildirimler=depo.bildirimler(), ek=depo.ek_soru_sayilari(), kayit_kodu=depo.ayar('kayit_kodu') or '',
-                 yapay_zeka={'aktif': AI.aktif_mi(), **AI.durum}, banka=len(S.BANKA),
-                 bilgi=S.toplam_bilgi_sayisi(),
+                 banka=len(S.BANKA),
                  kullanicilar=[kullanici_ozet(x) for x in depo.kullanicilar()])
 
 
@@ -499,43 +460,6 @@ def yonetim_sifre(k):
     yeni = secrets.token_hex(3)
     depo.kullanici_guncelle(hedef['id'], sifre_hash=generate_password_hash(yeni))
     return tamam(gecici_sifre=yeni)
-
-
-@app.post('/api/yonetim/yapay-zeka')
-@yonetici_gerekli
-def yonetim_ai(k):
-    if not AI.aktif_mi():
-        return hata('Yapay zekâ kapalı: anthropic paketi kurulu değil ya da API anahtarı yok.')
-    d = veri()
-    kategoriler = [x for x in (d.get('kategoriler') or []) if x in S.KATEGORILER and x != 'arkadas']
-    adet = min(40, max(5, int(d.get('adet') or 25)))
-    if not kategoriler:
-        return hata('Kategori seç.')
-    if not AI.arka_planda_uret(kategoriler, adet):
-        return hata('Zaten bir üretim sürüyor.')
-    return tamam(mesaj='Üretim başladı; birkaç dakika içinde sorular eklenecek.')
-
-
-def _otomatik_uretim_kontrol(oyun):
-    """Oyun bitince: oyuncuların görmediği soru sayısı azalan kategoriler için yapay zekâyla soru üret."""
-    if not AI.aktif_mi() or AI.durum['calisiyor'] or time.time() - _son_otomatik['zaman'] < 600:
-        return
-    if depo.ayar('otomatik_uretim', '1') != '1':
-        return
-    _son_otomatik['zaman'] = time.time()
-    gorulen = depo.gorulen_bilgiler([p['id'] for p in oyun['oyuncular']])
-    ek, dd = O.ek_havuz(), depo.devre_disi_bilgiler()
-    azalan = [kat for kat in S.KATEGORILER if kat not in ('arkadas', 'matematik', 'bayrak')
-              and S.kalan_sayisi(kat, gorulen, ek, dd) < OTOMATIK_URETIM_ESIGI]
-    if azalan:
-        AI.arka_planda_uret(azalan[:4], 25)
-
-
-@app.post('/api/yonetim/otomatik')
-@yonetici_gerekli
-def yonetim_otomatik(k):
-    depo.ayar_yaz('otomatik_uretim', '1' if veri().get('acik') else '0')
-    return tamam()
 
 
 if __name__ == '__main__':

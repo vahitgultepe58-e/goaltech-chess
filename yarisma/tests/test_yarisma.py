@@ -10,6 +10,8 @@ os.environ['YARISMA_SECRET'] = 'test'
 
 import kk_depo as depo  # noqa: E402
 import kk_oyun as O  # noqa: E402
+import kk_depo as depo  # noqa: E402
+import kk_oyun as O  # noqa: E402
 import kk_sorular as S  # noqa: E402
 from kk_app import app  # noqa: E402
 
@@ -21,197 +23,128 @@ def yeni_db():
 
 
 class SoruBankasi(unittest.TestCase):
-    def test_her_soru_gecerli(self):
+    def test_banka(self):
+        self.assertGreater(len(S.BANKA), 250)
+        self.assertEqual(len({s['bilgi'] for s in S.BANKA}), len(S.BANKA), 'tekrarlanan soru var')
         for s in S.BANKA:
-            self.assertEqual(len(s['yanlislar']), 3, s['metin'])
-            self.assertNotIn(s['dogru'], s['yanlislar'], s['metin'])
-            self.assertEqual(len(set(s['yanlislar'])), 3, s['metin'])
-        self.assertGreater(S.toplam_bilgi_sayisi(), 2000)
+            self.assertIn(s['kategori'], S.KATEGORILER)
+            self.assertTrue(s['cevap'] and len(s['cevap']) <= 45, s['metin'])
+        futbol = [s for s in S.BANKA if s['kategori'] == 'futbol']
+        self.assertGreater(len(futbol), 80)
 
-    def test_ayni_metin_farkli_cevap_yok(self):
-        """Aynı soru metni (görselsiz) iki farklı doğru cevapla bankada olmamalı."""
-        gor = {}
-        for s in S.BANKA:
-            if s['gorsel'] or s['metin'].startswith('Hangisi'):
-                continue
-            if s['metin'] in gor:
-                self.assertEqual(gor[s['metin']], s['dogru'], s['metin'])
-            gor[s['metin']] = s['dogru']
+    def test_cevap_karsilastirma(self):
+        s = {'cevap': 'Sheffield FC', 'kabul': ['Sheffield']}
+        for y in ['sheffield fc', 'SHEFFİELD', 'Sheffield F.C.', 'sheffeld fc']:
+            self.assertTrue(S.cevap_ayni_mi(y, s), y)
+        for y in ['Notts County', 'Arsenal', 'FC']:
+            self.assertFalse(S.cevap_ayni_mi(y, s), y)
+        self.assertTrue(S.cevap_ayni_mi('ıslanda', {'cevap': 'İzlanda', 'kabul': []}))
 
-    def test_uretkenler(self):
-        import random
-        r = random.Random(5)
-        for kat, fonks in S.URETKENLER.items():
-            for f in fonks:
-                for _ in range(200):
-                    s = f(r)
-                    if s:
-                        self.assertNotIn(s['dogru'], s['yanlislar'])
-                        self.assertEqual(len(s['yanlislar']), 3)
-
-    def test_gorulen_bilgi_tekrar_gelmez(self):
-        import random
-        r = random.Random(1)
-        gorulen = set()
-        for _ in range(400):
-            s = S.soru_sec('tarih', gorulen, rng=r)
-            self.assertNotIn(s['bilgi'], gorulen)
-            gorulen.add(s['bilgi'])
-
-    def test_kategori_bitince_uretken(self):
-        gorulen = {s['bilgi'] for s in S.KATEGORI_HAVUZU['tarih']}
-        s = S.soru_sec('tarih', gorulen)
-        self.assertIsNotNone(s)
-        self.assertEqual(s['kaynak'], 'uretken')
-        gorulen = {s['bilgi'] for s in S.KATEGORI_HAVUZU['spor']}
-        self.assertIsNone(S.soru_sec('spor', gorulen))
+    def test_secim_gorulenleri_atlar(self):
+        gorulen = {s['bilgi'] for s in S.BANKA[:-5]}
+        secilen = S.soru_sec(10, gorulen)
+        self.assertEqual(len(secilen), 5)
+        self.assertTrue(all(s['bilgi'] not in gorulen for s in secilen))
 
 
-class OyunAkisi(unittest.TestCase):
+class Oyun(unittest.TestCase):
     def setUp(self):
         yeni_db()
-        self.a = depo.kullanici(depo.kullanici_ekle('ali', 'x', '🦊'))
-        self.b = depo.kullanici(depo.kullanici_ekle('ayse', 'x', '🐼'))
+        self.k = [depo.kullanici(depo.kullanici_ekle(ad, 'x', '🦊')) for ad in ('Vahit', 'Ahmet', 'Ayse')]
 
-    def oyna(self, mod, cevap_fn, ayar=None):
-        o = O.yeni_oyun(self.a, mod, ayar or {'soru_sayisi': 5})
-        O.katil(o, self.b)
-        if mod == 'takim':
-            o['oyuncular'][0]['takim'], o['oyuncular'][1]['takim'] = 'A', 'B'
-        t = 1000.0
-        self.assertIsNone(O.baslat(o, t))
-        for _ in range(500):
-            t += 1
-            O.ilerlet(o, t)
-            if o['durum'] == 'kategori_sec':
-                O.kategori_sec(o, o['tur']['secici_id'], o['tur']['secenekler'][0], t)
-            if o['durum'] == 'soru':
-                for p in o['oyuncular']:
-                    secim = cevap_fn(o, p)
-                    if secim is not None:
-                        O.cevapla(o, p['id'], secim, t)
-            if o['durum'] == 'bitti':
-                return o
-        self.fail('oyun bitmedi')
+    def kur(self, tur=3):
+        o = O.yeni_oyun(self.k[0], {'tur': tur})
+        for k in self.k[1:]:
+            self.assertIsNone(O.katil(o, k))
+        self.assertIsNone(O.baslat(o, simdi=0))
+        return o
 
-    def test_klasik(self):
-        o = self.oyna('klasik', lambda o, p: o['soru']['dogru'] if p['id'] == self.a['id'] else (o['soru']['dogru'] + 1) % 4)
-        self.assertEqual(o['soru_no'], 5)
-        self.assertEqual(o['sonuc']['kazananlar'], [self.a['id']])
-        self.assertEqual(depo.kullanici(self.a['id'])['galibiyet'], 1)
-        self.assertEqual(depo.gorulen_sayisi(self.b['id']), 5)
+    def test_tur_akisi_ve_puan(self):
+        o = self.kur()
+        a, b, c = (k['id'] for k in self.k)
+        s = o['sorular'][0]
+        self.assertEqual(O.yalan_yaz(o, a, s['cevap'], simdi=1), 'Bu doğru cevap, yalan yaz!')
+        self.assertIsNone(O.yalan_yaz(o, a, 'yalan bir', simdi=1))
+        self.assertIsNone(O.yalan_yaz(o, b, 'Yalan bir!', simdi=1))   # aynı yalan: birleşir
+        self.assertEqual(o['durum'], 'yalan')
+        self.assertIsNone(O.yalan_yaz(o, c, 'başka yalan', simdi=2))
+        self.assertEqual(o['durum'], 'secim')
+        self.assertEqual(len(o['secenekler']), 3)
+        g = O.gorunum(o, a, simdi=2)
+        self.assertNotIn('cevap', g)
+        self.assertTrue(any(x['benim'] for x in g['secenekler']))
+        ortak = next(x for x in o['secenekler'] if a in x['sahipler'])
+        dogru = next(x for x in o['secenekler'] if x['dogru'])
+        cnin = next(x for x in o['secenekler'] if c in x['sahipler'])
+        self.assertEqual(O.sec(o, a, ortak['id'], simdi=3), 'Kendi yalanını seçemezsin!')
+        O.sec(o, a, dogru['id'], simdi=3)
+        O.sec(o, b, cnin['id'], simdi=3)
+        O.sec(o, c, ortak['id'], simdi=3)
+        self.assertEqual(o['durum'], 'sonuc')
+        puan = {p['id']: p['puan'] for p in o['oyuncular']}
+        self.assertEqual(puan, {a: 1500, b: 500, c: 500})
+        # tekrar engeli: herkes ilk soruyu görmüş sayılır
+        self.assertIn(s['bilgi'], depo.gorulen_bilgiler([c]))
+        for k in self.k:
+            O.devam(o, k['id'], simdi=4)
+        self.assertEqual((o['durum'], o['tur_no']), ('yalan', 1))
 
-    def test_tekrar_yok_cok_oyun(self):
-        bilgiler = []
-        for _ in range(15):
-            o = self.oyna('klasik', lambda o, p: 0, {'soru_sayisi': 20})
-            bilgiler += [g['bilgi'] for g in o['gecmis']]
-        self.assertEqual(len(bilgiler), len(set(bilgiler)))
-        self.assertEqual(len(bilgiler), 300)
+    def test_son_tur_iki_kat_ve_zaman_asimi(self):
+        o = self.kur(tur=3)
+        t = 0
+        for _ in range(2):
+            t += 1000
+            O.ilerlet(o, simdi=t)          # kimse yazmadı: süre doldu
+        while o['durum'] != 'yalan' or o['tur_no'] != 2:
+            t += 1000
+            O.ilerlet(o, simdi=t)
+        a, b, c = (k['id'] for k in self.k)
+        O.yalan_yaz(o, a, 'xyz uydurma', simdi=t)
+        O.yalan_yaz(o, b, 'qwe uydurma', simdi=t)
+        O.yalan_yaz(o, c, 'asd uydurma', simdi=t)
+        dogru = next(x for x in o['secenekler'] if x['dogru'])
+        for k in self.k:
+            O.sec(o, k['id'], dogru['id'], simdi=t)
+        self.assertEqual({p['puan'] for p in o['oyuncular']}, {2000})
+        O.ilerlet(o, simdi=t + 1000)
+        self.assertEqual(o['durum'], 'bitti')
+        self.assertEqual(len(o['sonuc']['kazananlar']), 3)
+        self.assertEqual(depo.kullanici(a)['oyun'], 1)
 
-    def test_hayatta_kalma(self):
-        o = self.oyna('hayatta', lambda o, p: o['soru']['dogru'] if p['id'] == self.a['id'] else None)
-        self.assertEqual(o['soru_no'], 3)
-        self.assertEqual(o['sonuc']['kazananlar'], [self.a['id']])
-
-    def test_yildirim_eksi(self):
-        o = self.oyna('yildirim', lambda o, p: (o['soru']['dogru'] + 1) % 4)
-        self.assertEqual(o['oyuncular'][0]['puan'], -250)
-
-    def test_kategori(self):
-        o = self.oyna('kategori', lambda o, p: o['soru']['dogru'], {'soru_sayisi': 10})
-        self.assertEqual(o['soru_no'], 10)
-        kat = [g['kategori'] for g in o['gecmis']]
-        self.assertEqual(len(set(kat[:3])), 1)
-
-    def test_takim(self):
-        o = self.oyna('takim', lambda o, p: o['soru']['dogru'] if p['takim'] == 'B' else None)
-        self.assertEqual(o['sonuc']['kazananlar'], [self.b['id']])
-
-    def test_joker(self):
-        o = O.yeni_oyun(self.a, 'klasik', {'soru_sayisi': 5})
-        O.baslat(o, 0)
-        O.ilerlet(o, 5)
-        hata, ozel = O.joker(o, self.a['id'], 'yariya', 5)
-        self.assertIsNone(hata)
-        self.assertNotIn(o['soru']['dogru'], ozel['kaldirilan'])
-        self.assertIsNotNone(O.joker(o, self.a['id'], 'yariya', 5)[0])
-        self.assertIsNotNone(O.cevapla(o, self.a['id'], ozel['kaldirilan'][0], 5))
-        O.joker(o, self.a['id'], 'cift', 5)
-        O.cevapla(o, self.a['id'], o['soru']['dogru'], 5)
-        self.assertEqual(o['durum'], 'cevap')
-        self.assertEqual(o['oyuncular'][0]['puan'], 400)
-
-    def test_gorunum_cevabi_gizler(self):
-        o = O.yeni_oyun(self.a, 'klasik')
-        O.baslat(o, 0)
-        O.ilerlet(o, 5)
-        v = O.gorunum(o, self.a['id'], 5)
-        self.assertNotIn('dogru', v['soru'])
+    def test_bir_sonraki_oyunda_ayni_soru_gelmez(self):
+        o1 = self.kur(tur=3)
+        t = 0
+        while o1['durum'] != 'bitti':
+            t += 1000
+            O.ilerlet(o1, simdi=t)
+        ilk = {s['bilgi'] for s in o1['sorular']}
+        o2 = self.kur(tur=5)
+        self.assertFalse(ilk & {s['bilgi'] for s in o2['sorular']})
 
 
 class Api(unittest.TestCase):
     def setUp(self):
         yeni_db()
-        self.c1 = app.test_client()
-        self.c2 = app.test_client()
+        self.c1, self.c2 = app.test_client(), app.test_client()
 
-    def test_akis(self):
-        j = self.c1.post('/api/kayit', json={'ad': 'veli', 'sifre': '1234'}).get_json()
-        self.assertTrue(j['ok'])
-        self.assertTrue(j['kullanici']['yonetici'])
-        self.assertTrue(self.c1.post('/api/yonetim/kayit-kodu', json={'kod': 'gizli'}).get_json()['ok'])
-        self.assertFalse(self.c2.post('/api/kayit', json={'ad': 'can', 'sifre': '1234'}).get_json()['ok'])
-        j = self.c2.post('/api/kayit', json={'ad': 'can', 'sifre': '1234', 'kod': 'gizli'}).get_json()
-        can_id = j['kullanici']['id']
-        o = self.c1.post('/api/oyun', json={'mod': 'klasik', 'ayar': {'soru_sayisi': 5}, 'davetliler': [can_id]}).get_json()['oyun']
-        d = self.c2.get('/api/ozet').get_json()
-        self.assertEqual(d['davetler'][0]['oyun_id'], o['id'])
-        self.assertTrue(self.c2.post(f'/api/oyun/{o["id"]}/katil').get_json()['ok'])
-        self.assertFalse(self.c2.post(f'/api/oyun/{o["id"]}/baslat').get_json()['ok'])
-        self.assertTrue(self.c1.post(f'/api/oyun/{o["id"]}/baslat').get_json()['ok'])
-        j = self.c1.get(f'/api/oyun/{o["id"]}').get_json()
-        self.assertEqual(j['oyun']['durum'], 'geri_sayim')
+    def test_uctan_uca(self):
+        r = self.c1.post('/api/kayit', json={'ad': 'Vahit', 'sifre': '1234'}).get_json()
+        self.assertTrue(r['ok'], r)
+        r = self.c2.post('/api/kayit', json={'ad': 'Ali', 'sifre': '1234'}).get_json()
+        ali = r['kullanici']['id']
+        o = self.c1.post('/api/oyun', json={'ayar': {'tur': 3}, 'davetliler': [ali]}).get_json()['oyun']
+        self.assertEqual(len(self.c2.get('/api/ozet').get_json()['davetler']), 1)
+        self.assertTrue(self.c2.post(f"/api/oyun/{o['id']}/katil").get_json()['ok'])
+        g = self.c1.post(f"/api/oyun/{o['id']}/baslat").get_json()
+        self.assertEqual(g['oyun']['durum'], 'yalan', g)
+        self.assertTrue(self.c1.post(f"/api/oyun/{o['id']}/yalan", json={'metin': 'zırva'}).get_json()['ok'])
+        g = self.c2.post(f"/api/oyun/{o['id']}/yalan", json={'metin': 'saçma'}).get_json()['oyun']
+        self.assertEqual(g['durum'], 'secim')
+        r = self.c1.post('/api/soru-ekle', json={'metin': 'Vahit ilk kez hangi şehirde deniz gördü?',
+                                                 'cevap': 'Trabzon'}).get_json()
+        self.assertTrue(r['ok'], r)
         self.assertTrue(self.c1.get('/api/havuz').get_json()['ok'])
-        html = self.c1.get('/').get_data(as_text=True)
-        self.assertIn('<base href="/">', html)
-
-    def test_soru_ekle(self):
-        self.c1.post('/api/kayit', json={'ad': 'veli', 'sifre': '1234'})
-        j = self.c1.post('/api/soru-ekle', json={'metin': 'Veli en çok hangi rengi sever?', 'dogru': 'Yeşil',
-                                                  'yanlislar': ['Mavi', 'Sarı', 'Mor']}).get_json()
-        self.assertTrue(j['ok'], j)
-        j = self.c1.post('/api/soru-ekle', json={'metin': 'Veli en çok hangi rengi sever acaba?', 'dogru': 'Yeşil',
-                                                  'yanlislar': ['Mavi', 'Sarı', 'Mor']}).get_json()
-        self.assertFalse(j['ok'])
-        # yazan kişi kendi sorusunu görmüş sayılır
-        self.assertEqual(depo.gorulen_sayisi(1), 1)
-        j = self.c1.post('/api/soru-ekle', json={'metin': 'Fransa\'nın başkenti neresidir?', 'dogru': 'Paris',
-                                                  'yanlislar': ['Lyon', 'Nice', 'Marsilya']}).get_json()
-        self.assertFalse(j['ok'])
 
 
 if __name__ == '__main__':
     unittest.main()
-
-
-class YapayZeka(unittest.TestCase):
-    def test_uretim_benzerleri_eler(self):
-        import kk_yapay_zeka as AI
-        yeni_db()
-        sahte = [
-            {'soru': 'Fransa\'nın başkenti neresidir?', 'dogru': 'Paris', 'yanlislar': ['Lyon', 'Nice', 'Lille']},
-            {'soru': 'Kapadokya\'daki yeraltı şehirlerinden en büyüğü hangisidir?', 'dogru': 'Derinkuyu',
-             'yanlislar': ['Kaymaklı', 'Özkonak', 'Mazı']},
-            {'soru': 'Eksik şıklı soru', 'dogru': 'A', 'yanlislar': ['B']},
-        ]
-        eski = AI._istek
-        AI._istek = lambda *a, **k: sahte
-        try:
-            self.assertEqual(AI.uret('cografya', 3), 1)
-            self.assertEqual(AI.uret('cografya', 3), 0)       # ikinci kez aynı soru eklenmez
-        finally:
-            AI._istek = eski
-        ek = depo.ek_sorular()
-        self.assertEqual(len(ek), 1)
-        self.assertTrue(ek[0]['bilgi'].startswith('ai:'))

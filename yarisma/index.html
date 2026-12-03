@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <base href="__TABAN__">
-<title>Kafa Kafaya</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<title>E zaten</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤥</text></svg>">
 <style>
 :root{
   --bg:#f4f1ff;--panel:#ffffff;--panel2:#f0ecff;--text:#1d1733;--muted:#6b6487;--line:#e2dcf7;
@@ -104,11 +104,16 @@ label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
 .takimkutu .A{border-color:var(--blue)}.takimkutu .B{border-color:var(--red)}
 .anim{animation:gir .25s ease}
 @keyframes gir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.yalankutu{display:flex;gap:8px}.yalankutu input{flex:1}
+.acik{padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel2);margin-bottom:8px;animation:gir .35s ease}
+.acik.dogru{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--panel2))}
+.acik b.m{font-size:1.1rem}.carpan{color:var(--warn);font-weight:800}
+.kurallar li{margin:4px 0}
 </style>
 </head>
 <body>
 <header>
-  <div class="logo" onclick="anaSayfa()">🧠 Kafa<span>Kafaya</span></div>
+  <div class="logo" onclick="anaSayfa()">🤥 E <span>zaten</span></div>
   <button class="btn ikincil kucuk" id="temaBtn" onclick="temaDegistir()" title="Tema">🌓</button>
   <div id="ustKullanici" class="satir gizli"></div>
 </header>
@@ -120,13 +125,13 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let BEN = null, SAB = null, OYUN = null, OYUN_ID = null, SEKME = 'oyna', zamanFark = 0, yoklama = null, ozetYoklama = null;
 let sonGorunumAnahtari = '', avatarlar = [], kayitKoduGerekli = false, sesAcik = true;
-let lobiSecim = {mod: 'klasik', soru_sayisi: 10, sure: 15, kategoriler: null, jokerler: true, davetliler: new Set()};
+let lobiSecim = {tur: 7, yalan_sure: 45, secim_sure: 30, kategoriler: [], davetliler: new Set()};
 
-try { const t = localStorage.getItem('kk_tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+try { const t = localStorage.getItem('ez_tema'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
 function temaDegistir() {
   const r = document.documentElement, simdi = r.dataset.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   r.dataset.theme = simdi === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('kk_tema', r.dataset.theme); } catch (e) {}
+  try { localStorage.setItem('ez_tema', r.dataset.theme); } catch (e) {}
 }
 
 async function api(yol, govde) {
@@ -159,7 +164,6 @@ const simdi = () => Date.now() / 1000 + zamanFark;
 async function basla() {
   const [b, s] = await Promise.all([api('ben'), api('sabitler')]);
   SAB = s; avatarlar = b.avatarlar || []; kayitKoduGerekli = b.kayit_kodu_gerekli;
-  lobiSecim.kategoriler = new Set(SAB.varsayilan_kategoriler);
   BEN = b.kullanici;
   if (!BEN) return girisEkrani();
   girisSonrasi();
@@ -169,7 +173,7 @@ function girisEkrani(kayit = false) {
   $('#ekran').innerHTML = `
   <div class="kart anim" style="max-width:420px;margin:30px auto">
     <h2>${kayit ? 'Hesap oluştur' : 'Giriş yap'}</h2>
-    <p class="soluk">Arkadaşlarınla bilgi yarışması. Gördüğün soru bir daha asla karşına çıkmaz.</p>
+    <p class="soluk">Herkes inandırıcı bir yalan yazar, sonra gerçeği bulmaya çalışır. Gördüğünüz soru bir daha asla gelmez.</p>
     <label>Kullanıcı adı</label><input type="text" id="gAd" autocomplete="username" maxlength="20">
     <label>Şifre</label><input type="password" id="gSifre" autocomplete="${kayit ? 'new-password' : 'current-password'}">
     ${kayit && kayitKoduGerekli ? '<label>Davet kodu</label><input type="text" id="gKod" placeholder="Grubundaki yöneticiden al">' : ''}
@@ -189,11 +193,10 @@ async function girisYap(kayit) {
   $('#ekran').onkeydown = null; BEN = j.kullanici; girisSonrasi();
 }
 function girisSonrasi() {
-  ustCiz();
+  ustCiz(); ozetBaslat();
   const kod = new URLSearchParams(location.search).get('oyun');
   if (kod) { history.replaceState(null, '', location.pathname); return oyunaKatil(kod); }
   anaSayfa();
-  ozetBaslat();
 }
 function ustCiz() {
   const u = $('#ustKullanici'); u.classList.remove('gizli');
@@ -201,16 +204,15 @@ function ustCiz() {
 }
 
 // ---------------------------------------------------------------- ana sayfa
-let OZET = null;
+let OZET = null, gosterilenDavetler = new Set();
 function ozetBaslat() { clearInterval(ozetYoklama); ozetAl(); ozetYoklama = setInterval(ozetAl, 4000); }
-let gosterilenDavetler = new Set();
 async function ozetAl() {
   const j = await api('ozet'); if (!j.ok) return;
   OZET = j; BEN = j.kullanici;
   for (const d of j.davetler) {
-    if (gosterilenDavetler.has(d.id)) continue;
+    if (gosterilenDavetler.has(d.id) || d.oyun_id === OYUN_ID) continue;
     gosterilenDavetler.add(d.id); ses('davet');
-    bildirim(`<div class="satir"><span class="av">${d.avatar}</span><div class="esnek"><b>${esc(d.gonderen)}</b> seni oyuna davet ediyor!</div></div>
+    bildirim(`<div class="satir"><span class="av">${d.avatar}</span><div class="esnek"><b>${esc(d.gonderen)}</b> seni E zaten'e çağırıyor!</div></div>
       <div class="satir" style="margin-top:10px"><button class="btn esnek" onclick="oyunaKatil('${d.oyun_id}')">Katıl</button>
       <button class="btn ikincil" onclick="davetReddet('${d.oyun_id}')">Sonra</button></div>`, 0);
   }
@@ -221,11 +223,21 @@ async function davetReddet(id) { $('#toast').classList.add('gizli'); await api('
 function anaSayfa() {
   durdur(); OYUN_ID = null; OYUN = null;
   if (!BEN) return girisEkrani();
-  const sekmeler = [['oyna', '🎮 Oyna'], ['havuz', '📊 Soru Havuzu'], ['gecmis', '🕘 Gördüklerim'], ['siralama', '🏆 Sıralama'],
-    ['ekle', '✍️ Soru Ekle'], ['profil', '👤 Profil']];
+  const sekmeler = [['oyna', '🎮 Oyna'], ['nasil', '❓ Nasıl oynanır'], ['havuz', '📊 Soru Havuzu'], ['gecmis', '🕘 Gördüklerim'],
+    ['siralama', '🏆 Sıralama'], ['ekle', '✍️ Soru Ekle'], ['profil', '👤 Profil']];
   if (BEN.yonetici) sekmeler.push(['yonetim', '🛠️ Yönetim']);
   $('#ekran').innerHTML = `<div class="sekmeler">${sekmeler.map(([k, a]) => `<button class="${SEKME === k ? 'aktif' : ''}" onclick="SEKME='${k}';anaSayfa()">${a}</button>`).join('')}</div><div id="icerik" class="anim"></div>`;
-  ({oyna: oynaSekmesi, havuz: havuzSekmesi, gecmis: gecmisSekmesi, siralama: siralamaSekmesi, ekle: ekleSekmesi, profil: profilSekmesi, yonetim: yonetimSekmesi}[SEKME] || oynaSekmesi)();
+  ({oyna: oynaSekmesi, nasil: nasilSekmesi, havuz: havuzSekmesi, gecmis: gecmisSekmesi, siralama: siralamaSekmesi, ekle: ekleSekmesi,
+    profil: profilSekmesi, yonetim: yonetimSekmesi}[SEKME] || oynaSekmesi)();
+}
+function nasilSekmesi() {
+  $('#icerik').innerHTML = `<div class="kart"><h2>Nasıl oynanır?</h2><ol class="kurallar">
+    <li>Ekrana zor ama <b>gerçek</b> bir soru gelir. Cevabını büyük ihtimalle kimse bilmez.</li>
+    <li>Herkes gizlice <b>inandırıcı bir yalan</b> yazar. Gerçek cevabı yazarsan oyun "Bu doğru cevap, yalan yaz!" der.</li>
+    <li>Yalanlar gerçek cevapla karıştırılır. Herkes doğru olduğunu düşündüğünü seçer; kendi yalanını seçemezsin.</li>
+    <li>Gerçeği bulursan <b>+1000</b>. Senin yalanını seçen her kişi için <b>+500</b>. Aynı yalanı yazanlar puanı paylaşmaz, ikisi de alır.</li>
+    <li>Son tur <span class="carpan">2 kat</span> puan. En çok puanı toplayan kazanır.</li>
+    <li>Bir soruyu gören herkes için o soru kalıcı olarak "görüldü" olur; size bir daha hiç gelmez.</li></ol></div>`;
 }
 
 function oynaSekmesi() {
@@ -233,19 +245,15 @@ function oynaSekmesi() {
   $('#icerik').innerHTML = `
   <div id="aktifOyunlar"></div>
   <div class="kart">
-    <h2>Yeni oyun kur</h2>
-    <div class="modlar">${Object.entries(SAB.modlar).map(([k, m]) => `<div class="mod ${L.mod === k ? 'secili' : ''}" onclick="lobiSecim.mod='${k}';oynaSekmesi()"><span class="s">${m.simge}</span><b>${m.ad}</b><small>${m.aciklama}</small></div>`).join('')}</div>
+    <h2>Yeni oda kur</h2>
     ${ayarFormu(L, 'lobiSecim', 'oynaSekmesi')}
-    <h3>Kimleri davet edeceksin?</h3>
+    <h3>Kimleri çağıracaksın?</h3>
     <div id="davetListesi" class="liste"></div>
-    <div style="margin-top:14px" class="satir">
-      <button class="btn esnek" onclick="oyunKur()">${L.davetliler.size ? 'Oyunu kur ve davet gönder' : 'Oyunu kur'}</button>
-    </div>
-    <p class="soluk" style="margin-bottom:0">Kimseyi seçmezsen tek başına antrenman yapabilir ya da oda kodunu paylaşabilirsin.</p>
+    <div style="margin-top:14px"><button class="btn genis" onclick="oyunKur()">${L.davetliler.size ? 'Odayı kur ve davet gönder' : 'Odayı kur'}</button></div>
   </div>
   <div class="kart">
     <h2>Kodla katıl</h2>
-    <div class="satir"><input type="text" id="katilKod" class="esnek" placeholder="Örn: K7M2QX" maxlength="6" style="text-transform:uppercase;flex:1">
+    <div class="satir"><input type="text" id="katilKod" placeholder="Örn: K7M2Q" maxlength="6" style="text-transform:uppercase;flex:1">
     <button class="btn" onclick="oyunaKatil($('#katilKod').value)">Katıl</button></div>
   </div>`;
   anaIcerikGuncelle();
@@ -261,34 +269,28 @@ function anaIcerikGuncelle() {
     </label>`).join('') : '<div class="bos">Henüz başka oyuncu yok. Arkadaşlarına bu sayfanın adresini gönder, kayıt olsunlar.</div>';
   const ak = $('#aktifOyunlar');
   if (ak) ak.innerHTML = OZET.aktif_oyunlar.length ? `<div class="kart"><h2>Devam eden oyunların</h2><div class="liste">${OZET.aktif_oyunlar.map(o => `
-    <div class="oge"><div class="esnek"><b>${esc(o.mod)}</b> · <span class="soluk">${o.oyuncular.map(esc).join(', ')}</span></div>
+    <div class="oge"><div class="esnek"><b>${o.id}</b> · <span class="soluk">${o.oyuncular.map(esc).join(', ')}</span></div>
     <button class="btn kucuk" onclick="oyunaKatil('${o.id}')">Dön</button></div>`).join('')}</div></div>` : '';
 }
 function ayarFormu(L, degisken, yenile) {
-  const kat = L.kategoriler instanceof Set ? L.kategoriler : new Set(L.kategoriler);
-  const set = (alan, deger) => `${degisken}.${alan}=${deger};${yenile}()`;
+  const kat = new Set(L.kategoriler || []);
+  const sec = (alan, liste, ek) => `<select onchange="${degisken}.${alan}=+this.value;${yenile}()">${liste.map(n => `<option value="${n}" ${n === L[alan] ? 'selected' : ''}>${n}${ek}</option>`).join('')}</select>`;
   return `
-    <div class="satir" style="margin-top:12px">
-      ${L.mod !== 'hayatta' ? `<div class="esnek"><label>Soru sayısı</label><select onchange="${degisken}.soru_sayisi=+this.value;${yenile}()">${SAB.soru_sayilari.map(n => `<option ${n === L.soru_sayisi ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
-      ${L.mod !== 'yildirim' ? `<div class="esnek"><label>Soru süresi (sn)</label><select onchange="${degisken}.sure=+this.value;${yenile}()">${SAB.sureler.map(n => `<option ${n === L.sure ? 'selected' : ''}>${n}</option>`).join('')}</select></div>` : ''}
-      <div class="esnek"><label>Jokerler</label><select onchange="${degisken}.jokerler=this.value==='1';${yenile}()"><option value="1" ${L.jokerler ? 'selected' : ''}>Açık</option><option value="0" ${!L.jokerler ? 'selected' : ''}>Kapalı</option></select></div>
+    <div class="satir">
+      <div class="esnek"><label>Tur</label>${sec('tur', SAB.tur_sayilari, ' tur')}</div>
+      <div class="esnek"><label>Yalan süresi</label>${sec('yalan_sure', SAB.yalan_sureleri, ' sn')}</div>
+      <div class="esnek"><label>Seçim süresi</label>${sec('secim_sure', SAB.secim_sureleri, ' sn')}</div>
     </div>
-    <label>Kategoriler <a href="#" onclick="kategoriHepsi(${degisken},${yenile});return false" class="soluk">(tümü/varsayılan)</a></label>
+    <label>Kategoriler <span class="soluk">(hiçbiri seçili değilse hepsi karışık gelir)</span></label>
     <div class="cipler">${Object.entries(SAB.kategoriler).map(([k, v]) => `<span class="cip ${kat.has(k) ? 'secili' : ''}" onclick="kategoriDegis(${degisken},'${k}',${yenile})">${v.simge} ${v.ad}</span>`).join('')}</div>`;
 }
 function kategoriDegis(L, k, yenile) {
-  const s = new Set(L.kategoriler); s.has(k) ? s.delete(k) : s.add(k);
-  if (!s.size) return bildirim('En az bir kategori seçmelisin.');
-  L.kategoriler = L === lobiSecim ? s : [...s]; yenile();
-}
-function kategoriHepsi(L, yenile) {
-  const tum = Object.keys(SAB.kategoriler), su = new Set(L.kategoriler);
-  const yeni = su.size === tum.length ? SAB.varsayilan_kategoriler : tum;
-  L.kategoriler = L === lobiSecim ? new Set(yeni) : [...yeni]; yenile();
+  const s = new Set(L.kategoriler || []); s.has(k) ? s.delete(k) : s.add(k);
+  L.kategoriler = [...s]; yenile();
 }
 async function oyunKur() {
   const L = lobiSecim;
-  const j = await api('oyun', {mod: L.mod, ayar: {soru_sayisi: L.soru_sayisi, sure: L.sure, kategoriler: [...L.kategoriler], jokerler: L.jokerler},
+  const j = await api('oyun', {ayar: {tur: L.tur, yalan_sure: L.yalan_sure, secim_sure: L.secim_sure, kategoriler: L.kategoriler},
     davetliler: [...L.davetliler]});
   if (!j.ok) return bildirim(esc(j.hata));
   L.davetliler.clear(); oyunaGir(j.oyun);
@@ -305,241 +307,202 @@ async function oyunaKatil(kod) {
 function durdur() { clearInterval(yoklama); yoklama = null; clearInterval(window._sayac); }
 function oyunaGir(v) {
   durdur(); OYUN_ID = v.id; sonGorunumAnahtari = ''; gorunumIsle(v);
-  yoklama = setInterval(async () => { const j = await api('oyun/' + OYUN_ID); if (j.ok) gorunumIsle(j.oyun); }, 800);
-  window._sayac = setInterval(sayacCiz, 200);
+  yoklama = setInterval(async () => { const j = await api('oyun/' + OYUN_ID); if (j.ok) gorunumIsle(j.oyun); }, 1000);
+  window._sayac = setInterval(sayacCiz, 250);
 }
 function gorunumIsle(v) {
   if (!v || v.id !== OYUN_ID) return;
   zamanFark = v.simdi - Date.now() / 1000;
   const once = OYUN; OYUN = v;
-  const anahtar = [v.durum, v.soru_no, v.kurucu_id, JSON.stringify(v.ayar), v.mod, (v.cevaplayanlar || []).join(','), v.benim_secim,
-    JSON.stringify(v.ozel || {}), v.oyuncular.map(p => p.id + p.takim + p.ayrildi + p.puan + p.elendi + JSON.stringify(p.joker)).join('|'), v.tur && v.tur.no].join('#');
+  const anahtar = JSON.stringify({...v, simdi: 0});
   if (anahtar === sonGorunumAnahtari) return;
-  if (once && once.durum === 'soru' && v.durum === 'cevap') {
-    const s = v.son && v.son.sonuclar[BEN.id]; if (s) ses(s.dogru ? 'dogru' : 'yanlis');
-  }
   sonGorunumAnahtari = anahtar;
-  ({lobi: lobiCiz, geri_sayim: geriSayimCiz, kategori_sec: kategoriSecCiz, soru: soruCiz, cevap: soruCiz, bitti: bittiCiz}[v.durum])(v);
+  if (once && once.durum !== v.durum) ses(v.durum === 'sonuc' ? 'davet' : 'tik');
+  // yazı yazarken ekran yenilenip yazdığın silinmesin
+  if (once && once.durum === 'yalan' && v.durum === 'yalan' && once.tur_no === v.tur_no && $('#yalanGir')) {
+    return yalanDurumGuncelle(v);
+  }
+  ({lobi: lobiCiz, yalan: yalanCiz, secim: secimCiz, sonuc: sonucCiz, bitti: bittiCiz}[v.durum])(v);
 }
 function sayacCiz() {
-  const v = OYUN; if (!v) return;
-  if (v.durum === 'soru') {
-    const kalan = Math.max(0, v.soru_bitis - simdi()), oran = Math.min(1, kalan / (v.sure + (v.ozel?.ek || 0)));
-    const c = $('#sureCubuk'); if (c) { c.firstElementChild.style.width = (oran * 100) + '%'; c.classList.toggle('az', kalan < 4); }
-    const t = $('#sureYazi'); if (t) t.textContent = Math.ceil(kalan);
-  } else if (v.durum === 'geri_sayim' || v.durum === 'kategori_sec') {
-    const t = $('#geriYazi'); if (t) t.textContent = Math.max(0, Math.ceil(v.sonraki - simdi()));
-  }
+  const v = OYUN; if (!v || !v.bitis) return;
+  const toplam = {yalan: v.ayar.yalan_sure, secim: v.ayar.secim_sure}[v.durum];
+  const kalan = Math.max(0, v.bitis - simdi());
+  const c = $('#sureCubuk'); if (c && toplam) { c.firstElementChild.style.width = Math.min(100, kalan / toplam * 100) + '%'; c.classList.toggle('az', kalan < 6); }
+  const t = $('#sureYazi'); if (t) t.textContent = Math.ceil(kalan);
 }
 const oyuncuBul = id => OYUN.oyuncular.find(p => p.id === id);
-function oyuncuBandi(v, cevaplayanlar) {
-  return `<div class="oyuncubant">${v.oyuncular.map(p => `<div class="ob ${p.takim || ''} ${cevaplayanlar && cevaplayanlar.includes(String(p.id)) ? 'cevapladi' : ''} ${p.ayrildi || p.elendi ? 'dis' : ''}">
-    <span>${p.avatar}</span><b>${esc(p.ad)}</b><span>${p.puan}</span>${v.mod === 'hayatta' ? `<span>${'❤️'.repeat(Math.max(0, p.can)) || '💀'}</span>` : ''}
-    ${cevaplayanlar && cevaplayanlar.includes(String(p.id)) && v.durum === 'soru' ? '✓' : ''}</div>`).join('')}</div>`;
+const adlar = ids => ids.map(id => { const p = oyuncuBul(id); return p ? p.avatar + ' ' + esc(p.ad) : '?'; }).join(', ');
+function oyuncuBandi(v, tamamlayanlar) {
+  return `<div class="oyuncubant">${v.oyuncular.map(p => `<div class="ob ${tamamlayanlar && tamamlayanlar.includes(p.id) ? 'cevapladi' : ''} ${p.ayrildi ? 'dis' : ''}">
+    <span>${p.avatar}</span><b>${esc(p.ad)}</b><span>${p.puan}</span>${tamamlayanlar && tamamlayanlar.includes(p.id) ? '✓' : ''}</div>`).join('')}</div>`;
 }
+function ustBilgi(v) {
+  return `<div class="ust"><span class="rozet">Tur ${v.tur_no + 1}/${v.tur_sayisi}</span>
+    ${v.soru.carpan > 1 ? '<span class="carpan">🔥 SON TUR · 2 KAT PUAN</span>' : ''}
+    <span class="rozet">${v.soru.simge} ${esc(v.soru.kategori_ad)}</span></div>`;
+}
+function sureCubugu() { return `<div class="satir"><div class="surecubugu esnek" id="sureCubuk"><div style="width:100%"></div></div><b id="sureYazi"></b></div>`; }
 
 function lobiCiz(v) {
   const kurucu = v.kurucu_id === BEN.id, link = location.origin + location.pathname + '?oyun=' + v.id;
   const iceride = new Set(v.oyuncular.map(p => p.id));
   const davetEdilebilir = (OZET?.arkadaslar || []).filter(a => !iceride.has(a.id));
-  const oyuncuSatiri = p => `<div class="oge"><span class="av">${p.avatar}</span><div class="esnek"><b>${esc(p.ad)}</b> ${p.id === v.kurucu_id ? '<span class="rozet">👑 kurucu</span>' : ''}</div>
-      ${v.mod === 'takim' && (kurucu || p.id === BEN.id) ? `<button class="btn ikincil kucuk" onclick="takimDegis(${p.id})">Takım değiştir</button>` : ''}</div>`;
+  window.odaL = {...v.ayar};
   $('#ekran').innerHTML = `<div class="anim">
-  <div class="kart" style="text-align:center">
-    <div class="soluk">Oda kodu</div><div class="kod">${v.id}</div>
-    <div class="satir" style="justify-content:center;margin-top:8px">
-      <button class="btn ikincil kucuk" onclick="paylas('${link}')">🔗 Bağlantıyı paylaş</button>
-      <button class="btn ikincil kucuk" onclick="oyundanCik()">Odadan çık</button>
-    </div>
+  <div class="kart" style="text-align:center"><div class="soluk">Oda kodu</div><div class="kod">${v.id}</div>
+    <button class="btn ikincil kucuk" onclick="paylas('${link}')">🔗 Bağlantıyı paylaş</button></div>
+  <div class="kart"><h2>Oyuncular (${v.oyuncular.length})</h2><div class="liste">${v.oyuncular.map(p => `<div class="oge"><span class="av">${p.avatar}</span>
+    <div class="esnek"><b>${esc(p.ad)}</b> ${p.id === v.kurucu_id ? '<span class="rozet">👑 kurucu</span>' : ''}</div></div>`).join('')}</div>
+    ${davetEdilebilir.length ? `<h3>Davet et</h3><div class="cipler">${davetEdilebilir.map(a => `<span class="cip" onclick="davetGonder(${a.id},this)">${a.avatar} ${esc(a.ad)}</span>`).join('')}</div>` : ''}
   </div>
-  <div class="kart">
-    <h2>${SAB.modlar[v.mod].simge} ${v.mod_ad} · ${v.oyuncular.length} oyuncu</h2>
-    ${v.mod === 'takim' ? `<div class="takimkutu">${['A', 'B'].map(t => `<div class="${t}"><b>${t === 'A' ? '🔵 Mavi' : '🔴 Kırmızı'}</b><div class="liste" style="margin-top:8px">${v.oyuncular.filter(p => p.takim === t).map(oyuncuSatiri).join('') || '<div class="soluk">boş</div>'}</div></div>`).join('')}</div>`
-      : `<div class="liste">${v.oyuncular.map(oyuncuSatiri).join('')}</div>`}
-    ${davetEdilebilir.length ? `<h3>Davet et</h3><div class="cipler">${davetEdilebilir.map(a => `<span class="cip" onclick="davetGonder(${a.id},this)">${a.avatar} ${esc(a.ad)} ${a.cevrimici ? '🟢' : ''}</span>`).join('')}</div>` : ''}
-  </div>
-  <div class="kart">
-    ${kurucu ? `<h2>Ayarlar</h2>
-      <div class="cipler">${Object.entries(SAB.modlar).map(([k, m]) => `<span class="cip ${v.mod === k ? 'secili' : ''}" onclick="odaAyar({mod:'${k}'})">${m.simge} ${m.ad}</span>`).join('')}</div>
-      <div id="odaAyarFormu"></div>
-      <button class="btn genis" style="margin-top:16px" onclick="oyunBaslat()">${v.oyuncular.length === 1 ? 'Tek başına başla' : 'Oyunu başlat'} ▶</button>`
-    : `<h2>Ayarlar</h2><p>${v.mod !== 'hayatta' ? v.ayar.soru_sayisi + ' soru · ' : ''}${v.ayar.sure} sn · Joker ${v.ayar.jokerler ? 'açık' : 'kapalı'}</p>
-       <div class="cipler">${v.ayar.kategoriler.map(k => `<span class="cip">${SAB.kategoriler[k].simge} ${SAB.kategoriler[k].ad}</span>`).join('')}</div>
-       <p class="bos">Kurucunun oyunu başlatması bekleniyor…</p>`}
-  </div></div>`;
-  if (kurucu) {
-    window.odaL = {mod: v.mod, soru_sayisi: v.ayar.soru_sayisi, sure: v.ayar.sure, jokerler: v.ayar.jokerler, kategoriler: v.ayar.kategoriler};
-    $('#odaAyarFormu').innerHTML = ayarFormu(window.odaL, 'odaL', 'odaAyarGonder');
-  }
+  <div class="kart"><h2>Ayarlar</h2>${kurucu ? `<div id="odaAyarFormu">${ayarFormu(window.odaL, 'odaL', 'odaAyarGonder')}</div>` :
+    `<p>${v.ayar.tur} tur · yalan ${v.ayar.yalan_sure} sn · seçim ${v.ayar.secim_sure} sn · ${v.ayar.kategoriler.length ? v.ayar.kategoriler.map(k => SAB.kategoriler[k].simge + ' ' + SAB.kategoriler[k].ad).join(', ') : 'tüm kategoriler'}</p>`}</div>
+  <div class="satir">${kurucu ? `<button class="btn esnek" onclick="oyunBaslat()" ${v.oyuncular.length < 2 ? 'disabled' : ''}>${v.oyuncular.length < 2 ? 'En az 2 kişi gerekli' : 'Başlat'}</button>` :
+    '<div class="esnek soluk" style="text-align:center">Kurucunun başlatması bekleniyor…</div>'}
+    <button class="btn ikincil" onclick="oyundanCik()">Çık</button></div></div>`;
 }
-function odaAyarGonder() { const L = window.odaL; odaAyar({soru_sayisi: L.soru_sayisi, sure: L.sure, jokerler: L.jokerler, kategoriler: [...L.kategoriler]}); }
+window.odaL = {};
+function odaAyarGonder() { const L = window.odaL; odaAyar({tur: L.tur, yalan_sure: L.yalan_sure, secim_sure: L.secim_sure, kategoriler: L.kategoriler}); }
 async function odaAyar(a) { const j = await api('oyun/' + OYUN_ID + '/ayar', a); if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun); }
-async function takimDegis(id) { const j = await api('oyun/' + OYUN_ID + '/takim', {kullanici_id: id}); if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun); }
 async function davetGonder(id, el) { await api('oyun/' + OYUN_ID + '/davet', {kullanici_id: id}); el.style.opacity = .5; el.textContent += ' ✓'; }
-async function oyunBaslat() { const j = await api('oyun/' + OYUN_ID + '/baslat', {}); if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun); }
+async function oyunBaslat() { const j = await api('oyun/' + OYUN_ID + '/baslat', {}); if (!j.ok) bildirim(esc(j.hata), 6000); else gorunumIsle(j.oyun); }
 async function oyundanCik() {
-  if (OYUN && !['lobi', 'bitti'].includes(OYUN.durum) && !confirm('Oyundan çıkmak istediğine emin misin?')) return;
+  if (OYUN && OYUN.durum !== 'lobi' && OYUN.durum !== 'bitti' && !confirm('Oyundan çıkmak istediğine emin misin?')) return;
   await api('oyun/' + OYUN_ID + '/ayril', {}); SEKME = 'oyna'; anaSayfa(); ozetAl();
 }
 function paylas(link) {
-  if (navigator.share) navigator.share({title: 'Kafa Kafaya', text: 'Bilgi yarışmasına gel!', url: link}).catch(() => {});
-  else navigator.clipboard?.writeText(link).then(() => bildirim('Bağlantı kopyalandı'));
+  if (navigator.share) navigator.share({title: 'E zaten', text: 'E zaten oynuyoruz, gel!', url: link}).catch(() => {});
+  else navigator.clipboard?.writeText(link).then(() => bildirim('Bağlantı kopyalandı.'));
 }
 
-function geriSayimCiz(v) {
-  $('#ekran').innerHTML = `<div class="kart anim" style="text-align:center"><h2>${SAB.modlar[v.mod].simge} ${v.mod_ad}</h2>
-    <div class="buyuk" id="geriYazi">3</div><p class="soluk">Hazır ol!</p>${oyuncuBandi(v)}</div>`;
-}
-function kategoriSecCiz(v) {
-  const t = v.tur, benim = t.secici_id === BEN.id, secici = oyuncuBul(t.secici_id);
-  $('#ekran').innerHTML = `<div class="anim">${oyuncuBandi(v)}<div class="kart" style="text-align:center">
-    <div class="soluk">Tur ${t.no + 1} · <span id="geriYazi"></span> sn</div>
-    <h2 style="margin-top:8px">${benim ? 'Kategoriyi sen seç!' : `${secici.avatar} ${esc(secici.ad)} kategori seçiyor…`}</h2>
-    <div class="liste" style="margin-top:14px">${t.secenekler.map(k => `<button class="btn ${benim ? '' : 'ikincil'} genis" ${benim ? '' : 'disabled'} onclick="kategoriSec('${k}')" style="font-size:1.1rem;padding:16px">${SAB.kategoriler[k].simge} ${SAB.kategoriler[k].ad}</button>`).join('')}</div>
-  </div></div>`;
-}
-async function kategoriSec(k) { const j = await api('oyun/' + OYUN_ID + '/kategori', {kategori: k}); if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun); }
-
-function soruCiz(v) {
-  const s = v.soru, cevap = v.durum === 'cevap', ben = oyuncuBul(BEN.id) || {}, ozel = v.ozel || {};
-  const kaldirilan = new Set(ozel.kaldirilan || []);
-  const secebilir = !cevap && v.benim_secim === null && !ben.elendi && !ben.ayrildi;
-  const kimler = {};
-  if (cevap && v.secimler) for (const [pid, sec] of Object.entries(v.secimler)) (kimler[sec] = kimler[sec] || []).push(oyuncuBul(+pid)?.avatar || '');
-  const sonuc = cevap && v.son ? v.son.sonuclar[BEN.id] : null;
-  const takimSkor = v.takimlar ? `<span class="rozet">🔵 ${v.takimlar.A} – ${v.takimlar.B} 🔴</span>` : '';
-  $('#ekran').innerHTML = `<div class="anim">
-    <div class="ust"><span class="rozet">${s.simge} ${esc(s.kategori_ad)}${s.kaynak === 'yapay_zeka' ? ' · 🤖' : s.kaynak === 'arkadas' ? ' · ✍️' : ''}</span>
-      ${takimSkor}<span class="soluk">Soru ${v.soru_no}${v.mod === 'hayatta' ? '' : '/' + v.hedef}</span>
-      <button class="btn ikincil kucuk" onclick="oyundanCik()">✕</button></div>
-    ${oyuncuBandi(v, v.cevaplayanlar)}
-    ${cevap ? '' : `<div class="satir"><div class="surecubugu esnek" id="sureCubuk"><div style="width:100%"></div></div><b id="sureYazi" style="width:28px;text-align:right"></b></div>`}
-    <div class="kart" style="margin-top:12px">
-      ${s.gorsel ? `<img class="gorsel" src="${esc(s.gorsel)}" alt="Bayrak">` : ''}
-      <div class="sorumetin">${esc(s.metin)}</div>
-      <div class="secenekler">${s.secenekler.map((x, i) => {
-        let sinif = '';
-        if (kaldirilan.has(i)) sinif = 'elendi';
-        if (v.benim_secim === i) sinif += ' benim';
-        if (cevap && i === s.dogru) sinif = 'dogru';
-        else if (cevap && v.benim_secim === i) sinif = 'yanlis';
-        return `<button class="secenek ${sinif}" ${secebilir && !kaldirilan.has(i) ? '' : 'disabled'} onclick="cevapVer(${i})">
-          ${cevap && kimler[i] ? `<span class="kimler">${kimler[i].join('')}</span>` : ''}<span class="harf">${'ABCD'[i]}</span>${esc(x)}</button>`;
-      }).join('')}</div>
-      ${!cevap && v.ayar.jokerler && secebilir ? `<div class="jokerler">
-        <button class="btn ikincil kucuk" ${ben.joker?.yariya ? '' : 'disabled'} onclick="jokerKullan('yariya')">✂️ Yarı yarıya</button>
-        <button class="btn ikincil kucuk" ${ben.joker?.sure ? '' : 'disabled'} onclick="jokerKullan('sure')">⏱️ +10 sn</button>
-        <button class="btn ikincil kucuk" ${ben.joker?.cift && !ozel.cift ? '' : 'disabled'} onclick="jokerKullan('cift')">✖️2 Çift puan</button></div>` : ''}
-      ${ozel.cift && !cevap ? '<p style="text-align:center" class="soluk">✖️2 Bu soruda puanın ikiye katlanacak</p>' : ''}
-      ${!cevap && v.benim_secim !== null ? '<p style="text-align:center" class="soluk">Cevabın alındı, diğerleri bekleniyor…</p>' : ''}
-      ${!cevap && ben.elendi ? '<p style="text-align:center" class="soluk">💀 Elendin, izliyorsun.</p>' : ''}
-      ${cevap ? `<div style="text-align:center;margin-top:14px">
-        ${sonuc ? `<span class="kazanc ${sonuc.kazanc > 0 ? 'arti' : sonuc.kazanc < 0 ? 'eksi' : ''}">${sonuc.dogru ? '✅ Doğru' : sonuc.verilen ? '❌ Yanlış' : '⌛ Süre doldu'} ${sonuc.kazanc > 0 ? '+' : ''}${sonuc.kazanc}</span>` : ''}
-        <div style="margin-top:8px"><a href="#" class="soluk" onclick="soruBildir();return false">⚠️ Bu soruda hata var</a></div></div>` : ''}
-    </div></div>`;
+function yalanCiz(v) {
+  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${sureCubugu()}
+    <div class="sorumetin">${esc(v.soru.metin)}</div>
+    <div id="yalanAlan">${v.benim_yalanim ? `<div class="bos">Yalanın: <b>“${esc(v.benim_yalanim)}”</b><br>Diğerleri bekleniyor…
+      <div style="margin-top:8px"><button class="btn ikincil kucuk" onclick="yalanDegistir()">Değiştir</button></div></div>` :
+      `<label>Herkesi kandıracak bir cevap yaz</label><div class="yalankutu"><input type="text" id="yalanGir" maxlength="60" autocomplete="off" placeholder="Yalanın…">
+      <button class="btn" onclick="yalanGonder()">Gönder</button></div><div class="hata" id="yalanHata"></div>`}</div>
+    <div id="bant">${oyuncuBandi(v, v.yazanlar)}</div></div>`;
+  const g = $('#yalanGir'); if (g) { g.focus(); g.onkeydown = e => { if (e.key === 'Enter') yalanGonder(); }; }
   sayacCiz();
 }
-async function cevapVer(i) {
-  document.querySelectorAll('.secenek').forEach(b => b.disabled = true);
-  document.querySelectorAll('.secenek')[i]?.classList.add('benim');
-  const j = await api('oyun/' + OYUN_ID + '/cevap', {secim: i});
-  if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun);
+function yalanDurumGuncelle(v) { const b = $('#bant'); if (b) b.innerHTML = oyuncuBandi(v, v.yazanlar); }
+function yalanDegistir() { OYUN.benim_yalanim = null; yalanCiz(OYUN); }
+async function yalanGonder() {
+  const metin = $('#yalanGir').value.trim(); if (!metin) return;
+  const j = await api('oyun/' + OYUN_ID + '/yalan', {metin});
+  if (!j.ok) { $('#yalanHata').textContent = j.hata; ses('yanlis'); return; }
+  OYUN = j.oyun; sonGorunumAnahtari = JSON.stringify({...j.oyun, simdi: 0});
+  if (j.oyun.durum === 'yalan') yalanCiz(j.oyun); else { sonGorunumAnahtari = ''; gorunumIsle(j.oyun); }
 }
-async function jokerKullan(t) { const j = await api('oyun/' + OYUN_ID + '/joker', {tur: t}); if (!j.ok) bildirim(esc(j.hata)); else gorunumIsle(j.oyun); }
+
+function secimCiz(v) {
+  const secti = v.benim_secimim !== null && v.benim_secimim !== undefined;
+  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${sureCubugu()}
+    <div class="sorumetin">${esc(v.soru.metin)}</div>
+    <p class="soluk" style="text-align:center">${secti ? 'Seçimin alındı, diğerleri bekleniyor…' : 'Hangisi gerçek?'}</p>
+    <div class="secenekler">${v.secenekler.map(x => `<button class="secenek ${x.benim ? 'elendi' : ''} ${v.benim_secimim === x.id ? 'benim' : ''}"
+      ${x.benim || secti ? 'disabled' : ''} onclick="secimYap(${x.id})">${esc(x.metin)}${x.benim ? ' <span class="soluk">(senin yalanın)</span>' : ''}</button>`).join('')}</div>
+    ${oyuncuBandi(v, v.secenler)}</div>`;
+  sayacCiz();
+}
+async function secimYap(id) {
+  const j = await api('oyun/' + OYUN_ID + '/sec', {secenek: id});
+  if (!j.ok) return bildirim(esc(j.hata));
+  gorunumIsle(j.oyun);
+}
+
+function sonucCiz(v) {
+  const kazanc = v.tur_sonucu.kazanc, carp = v.tur_sonucu.carpan;
+  const satir = x => {
+    if (x.dogru) return `<div class="acik dogru"><div>✅ <b class="m">${esc(x.metin)}</b> — <b>GERÇEK CEVAP</b></div>
+      <div class="soluk">${x.secenler.length ? 'Bulanlar: ' + adlar(x.secenler) + ` (+${1000 * carp})` : 'Kimse bulamadı!'}</div></div>`;
+    return `<div class="acik"><div>🤥 <b class="m">“${esc(x.metin)}”</b></div>
+      <div class="soluk">Bu ${adlar(x.sahipler)} yalanıydı. ${x.secenler.length ? adlar(x.secenler) + ' kandı! (+' + 500 * carp * x.secenler.length + ')' : 'Kimse kanmadı.'}</div></div>`;
+  };
+  const sira = [...v.oyuncular].sort((a, b) => b.puan - a.puan);
+  const bekliyor = !v.devam.includes(BEN.id);
+  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}
+    <div class="sorumetin" style="font-size:1.1rem">${esc(v.soru.metin)}</div><div id="aciklamalar"></div>
+    <h3>Bu tur</h3><div class="liste">${sira.map(p => `<div class="oge"><span class="av">${p.avatar}</span><div class="esnek"><b>${esc(p.ad)}</b></div>
+      <span class="kazanc ${kazanc[p.id] ? 'arti' : ''}">+${kazanc[p.id] || 0}</span><b>${p.puan}</b></div>`).join('')}</div>
+    <div style="margin-top:12px"><button class="btn genis" ${bekliyor ? '' : 'disabled'} onclick="devamEt()">${bekliyor ? (v.tur_no + 1 >= v.tur_sayisi ? 'Sonuçlara geç' : 'Sonraki soru') : 'Diğerleri bekleniyor…'}</button></div></div>`;
+  // yalanlar tek tek açılır, gerçek en son
+  const kap = $('#aciklamalar'), tur = v.tur_no;
+  v.aciklama.forEach((x, i) => setTimeout(() => { if (OYUN && OYUN.durum === 'sonuc' && OYUN.tur_no === tur && $('#aciklamalar') === kap) { kap.insertAdjacentHTML('beforeend', satir(x)); ses(x.dogru ? 'dogru' : 'tik'); } }, (once => once ? 0 : 900 * i)(sonucGosterildi[v.id + ':' + tur])));
+  sonucGosterildi[v.id + ':' + tur] = true;
+}
+const sonucGosterildi = {};
+async function devamEt() { const j = await api('oyun/' + OYUN_ID + '/devam', {}); if (j.ok) gorunumIsle(j.oyun); }
+
+function bittiCiz(v) {
+  durdur();
+  const sira = [...v.oyuncular].sort((a, b) => b.puan - a.puan || b.kandirma - a.kandirma);
+  const kaz = (v.sonuc && v.sonuc.kazananlar) || [];
+  const enYalanci = [...v.oyuncular].sort((a, b) => b.kandirma - a.kandirma)[0];
+  $('#ekran').innerHTML = `<div class="kart anim" style="text-align:center">
+    <h2>${v.sonuc && v.sonuc.iptal ? 'Oyun iptal edildi' : kaz.length > 1 ? '🤝 Berabere!' : kaz.length ? '🏆 ' + esc(oyuncuBul(kaz[0]).ad) + ' kazandı!' : 'Oyun bitti'}</h2>
+    <div class="podyum">${sira.slice(0, 3).map((p, i) => `<div class="p${i + 1}"><div style="font-size:2rem">${p.avatar}</div><b>${esc(p.ad)}</b><div>${p.puan}</div></div>`).join('')}</div>
+    ${enYalanci && enYalanci.kandirma ? `<p>🤥 En büyük yalancı: <b>${esc(enYalanci.ad)}</b> (${enYalanci.kandirma} kişiyi kandırdı)</p>` : ''}
+    <table class="tablo"><tr><th>Oyuncu</th><th>Puan</th><th>Gerçeği buldu</th><th>Kandırdı</th><th>Kandı</th></tr>
+    ${sira.map(p => `<tr><td>${p.avatar} ${esc(p.ad)}</td><td>${p.puan}</td><td>${p.bulma}</td><td>${p.kandirma}</td><td>${p.kanma}</td></tr>`).join('')}</table>
+    <div class="satir" style="margin-top:16px"><button class="btn esnek" onclick="rovans()">🔁 Rövanş</button><button class="btn ikincil esnek" onclick="anaSayfa()">Ana sayfa</button></div></div>
+    ${(v.gecmis || []).length ? `<div class="kart"><h2>Sorular ve yalanlar</h2><div class="liste">${v.gecmis.map(g => `<div class="oge" style="display:block">
+      <div><b>${esc(g.metin)}</b></div><div>✅ ${esc(g.cevap)}</div>
+      <div class="soluk">${g.yalanlar.map(y => '🤥 “' + esc(y.metin) + '” (' + adlar(y.sahipler) + (y.secenler.length ? ' · ' + y.secenler.length + ' kişi kandı' : '') + ')').join('<br>')}</div>
+      <button class="btn ikincil kucuk" style="margin-top:6px" onclick='soruBildir(${JSON.stringify({metin: g.metin, dogru: g.cevap}).replace(/'/g, "&#39;")})'>Hatalı mı?</button></div>`).join('')}</div></div>` : ''}`;
+}
+async function rovans() { const j = await api('oyun/' + OYUN_ID + '/rovans', {}); if (!j.ok) return bildirim(esc(j.hata)); bildirim('Rövanş odası kuruldu, davetler gönderildi.'); oyunaGir(j.oyun); }
 async function soruBildir(s) {
-  s = s || {bilgi: OYUN.soru.bilgi, metin: OYUN.soru.metin, dogru: OYUN.soru.secenekler[OYUN.soru.dogru]};
-  const neden = prompt('Sorunun nesi yanlış? (ör. doğru cevap hatalı, iki doğru şık var)');
-  if (neden === null) return;
+  const neden = prompt('Bu soruda ne yanlış?'); if (!neden) return;
   await api('bildir', {...s, neden}); bildirim('Teşekkürler, yöneticiye iletildi.');
 }
 
-function bittiCiz(v) {
-  const r = v.sonuc || {};
-  if (r.iptal) { $('#ekran').innerHTML = `<div class="kart bos">Oyun iptal edildi.<br><br><button class="btn" onclick="anaSayfa()">Ana sayfa</button></div>`; durdur(); return; }
-  const sira = v.oyuncular, kazandim = (r.kazananlar || []).includes(BEN.id);
-  const p = [sira[1], sira[0], sira[2]];
-  durdur();
-  $('#ekran').innerHTML = `<div class="anim">
-  <div class="kart" style="text-align:center">
-    <h2>${sira.length < 2 ? 'Antrenman bitti' : kazandim && r.kazananlar.length > 1 && !r.takimlar ? '🤝 Berabere!' : kazandim ? '🎉 Kazandın!' : r.kazananlar && r.kazananlar.length ? '🏁 Oyun bitti' : '🤝 Berabere'}</h2>
-    ${v.mesaj ? `<p class="soluk">${esc(v.mesaj)}</p>` : ''}
-    ${r.takimlar ? `<div class="buyuk" style="font-size:2rem">🔵 ${r.takimlar.A} – ${r.takimlar.B} 🔴</div>` : ''}
-    <div class="podyum">${p.map((x, i) => x ? `<div class="p${[2, 1, 3][i]}"><div style="font-size:2rem">${x.avatar}</div><b>${esc(x.ad)}</b><div>${x.puan}</div><div>${['🥈', '🥇', '🥉'][i]}</div></div>` : '').join('')}</div>
-    <table class="tablo"><tr><th></th><th>Oyuncu</th><th>Puan</th><th>D/Y</th></tr>${sira.map((x, i) => `<tr><td>${i + 1}</td><td>${x.avatar} ${esc(x.ad)}${x.takim ? (x.takim === 'A' ? ' 🔵' : ' 🔴') : ''}</td><td><b>${x.puan}</b></td><td>${x.dogru}/${x.yanlis}</td></tr>`).join('')}</table>
-    <div class="satir" style="margin-top:16px"><button class="btn esnek" onclick="rovans()">🔁 Rövanş</button><button class="btn ikincil esnek" onclick="SEKME='oyna';anaSayfa();ozetAl()">Ana sayfa</button></div>
-  </div>
-  <div class="kart"><h2>Sorular ve cevaplar</h2><div class="liste">${(v.gecmis || []).map((g, i) => {
-    const b = g.sonuclar[BEN.id];
-    return `<div class="oge" style="align-items:flex-start"><b>${i + 1}.</b><div class="esnek"><div>${esc(g.metin)}</div>
-      <div class="soluk">Doğru: <b style="color:var(--ok)">${esc(g.dogru)}</b>${b && !b.dogru ? ` · Senin: ${b.verilen ? esc(b.verilen) : '—'}` : ''}</div></div>
-      <span>${b ? (b.dogru ? '✅' : '❌') : ''}</span></div>`;
-  }).join('')}</div></div></div>`;
-}
-async function rovans() { const j = await api('oyun/' + OYUN_ID + '/rovans', {}); if (!j.ok) return bildirim(esc(j.hata)); bildirim('Rövanş odası kuruldu, davetler gönderildi.'); oyunaGir(j.oyun); }
-
 // ---------------------------------------------------------------- diğer sekmeler
 async function havuzSekmesi() {
-  $('#icerik').innerHTML = '<div class="bos">Yükleniyor…</div>';
-  const [j, g] = await Promise.all([api('havuz'), api('havuz?grup=1')]);
-  if (!j.ok) return;
-  const ist = j.istatistik;
+  const [g, b] = await Promise.all([api('havuz'), api('havuz?ben=1')]); if (!g.ok) return;
   $('#icerik').innerHTML = `<div class="kart"><h2>Soru havuzu</h2>
-    <p>Bankada <b>${j.toplam.toLocaleString('tr')}</b> farklı bilgi var. Sen şimdiye kadar <b>${j.gorulen}</b> tanesini gördün.
-    Gördüğün hiçbir bilgi sana bir daha sorulmaz. Ayrıca matematik, tarih sıralama ve kıta/plaka karşılaştırma soruları sonsuz üretilir.</p>
-    ${j.ek.arkadas || j.ek.yapay_zeka ? `<p class="soluk">Arkadaş soruları: ${j.ek.arkadas || 0} · Yapay zekâ soruları: ${j.ek.yapay_zeka || 0}</p>` : ''}
-    <table class="tablo"><tr><th>Kategori</th><th>Sana yeni</th><th>Tüm grup için yeni</th><th>Başarın</th></tr>
-    ${Object.entries(j.kategoriler).map(([k, x]) => {
-      const s = ist[k]; const oran = s && s.toplam ? Math.round(100 * s.dogru / s.toplam) : null;
-      return `<tr><td>${x.simge} ${x.ad}</td><td><b>${x.kalan}</b>${x.sonsuz ? ' + ∞' : ''}</td><td>${g.kategoriler[k].kalan}${x.sonsuz ? ' + ∞' : ''}</td>
-        <td>${oran === null ? '—' : `<div class="cubuk"><div style="width:${oran}%"></div></div><span class="soluk">%${oran} (${s.toplam})</span>`}</td></tr>`;
-    }).join('')}</table></div>`;
+    <p>Toplam <b>${g.toplam}</b> soru. Sen <b>${g.gorulen}</b> tanesini gördün. Gördüğünüz soru bir daha gelmez; aşağıdaki sayılar kalan taze sorulardır.</p>
+    <table class="tablo"><tr><th>Kategori</th><th>Grubun hiç görmediği</th><th>Senin görmediğin</th></tr>
+    ${Object.entries(g.kategoriler).map(([k, x]) => `<tr><td>${x.simge} ${x.ad}</td><td>${x.kalan}</td><td>${b.kategoriler[k].kalan}</td></tr>`).join('')}</table>
+    <p class="soluk">Sorular azalınca "Soru Ekle"den kendi sorularınızı yazabilirsiniz; yazan kişiye o soru hiç gelmez.</p></div>`;
 }
 let gecmisSayfa = 0;
 async function gecmisSekmesi() {
   const arama = $('#gArama')?.value || '';
-  const j = await api('gecmis?sayfa=' + gecmisSayfa + '&arama=' + encodeURIComponent(arama));
-  if (!j.ok) return;
-  const odak = document.activeElement?.id === 'gArama';
-  $('#icerik').innerHTML = `<div class="kart"><h2>Gördüğün sorular</h2>
-    <input type="text" id="gArama" placeholder="Ara…" value="${esc(arama)}" oninput="clearTimeout(window._ga);window._ga=setTimeout(()=>{gecmisSayfa=0;gecmisSekmesi()},350)">
-    <div class="liste" style="margin-top:12px">${j.sorular.map(s => `<div class="oge" style="align-items:flex-start">
-      <span>${SAB.kategoriler[s.kategori]?.simge || '❓'}</span><div class="esnek"><div>${esc(s.metin)}</div>
-      <div class="soluk">Doğru: <b style="color:var(--ok)">${esc(s.dogru_cevap)}</b>${s.dogru_mu === 0 ? ` · Senin: ${s.verilen ? esc(s.verilen) : 'boş'}` : ''}</div></div>
-      <span>${s.dogru_mu === 1 ? '✅' : s.dogru_mu === 0 ? '❌' : '👀'}</span></div>`).join('') || '<div class="bos">Henüz soru görmedin.</div>'}</div>
-    <div class="satir" style="margin-top:12px;justify-content:space-between">
-      <button class="btn ikincil kucuk" ${gecmisSayfa ? '' : 'disabled'} onclick="gecmisSayfa--;gecmisSekmesi()">← Yeni</button>
-      <button class="btn ikincil kucuk" ${j.sorular.length === 50 ? '' : 'disabled'} onclick="gecmisSayfa++;gecmisSekmesi()">Eski →</button></div></div>`;
-  if (odak) { const a = $('#gArama'); a.focus(); a.setSelectionRange(a.value.length, a.value.length); }
+  const j = await api('gecmis?sayfa=' + gecmisSayfa + '&arama=' + encodeURIComponent(arama)); if (!j.ok) return;
+  $('#icerik').innerHTML = `<div class="kart"><h2>Gördüğüm sorular</h2>
+    <input type="text" id="gArama" placeholder="Ara…" value="${esc(arama)}" onkeydown="if(event.key==='Enter'){gecmisSayfa=0;gecmisSekmesi()}">
+    <div class="liste" style="margin-top:10px">${j.sorular.map(s => `<div class="oge" style="display:block"><b>${esc(s.metin)}</b><div class="soluk">✅ ${esc(s.dogru_cevap)}</div></div>`).join('') || '<div class="bos">Henüz soru görmedin.</div>'}</div>
+    <div class="satir" style="margin-top:10px">${gecmisSayfa ? '<button class="btn ikincil kucuk" onclick="gecmisSayfa--;gecmisSekmesi()">← Önceki</button>' : ''}
+    ${j.sorular.length === 50 ? '<button class="btn ikincil kucuk" onclick="gecmisSayfa++;gecmisSekmesi()">Sonraki →</button>' : ''}</div></div>`;
 }
 async function siralamaSekmesi() {
-  const [j, s] = await Promise.all([api('siralama'), api('son-oyunlar')]);
-  if (!j.ok) return;
-  $('#icerik').innerHTML = `<div class="kart"><h2>Sıralama</h2><table class="tablo">
-    <tr><th></th><th>Oyuncu</th><th>Galibiyet</th><th>Oyun</th><th>Doğru %</th><th>En uzun seri</th></tr>
-    ${j.liste.map((k, i) => `<tr><td>${['🥇', '🥈', '🥉'][i] || i + 1}</td><td>${k.avatar} ${esc(k.ad)}</td><td><b>${k.galibiyet}</b></td><td>${k.oyun}</td>
-      <td>${k.dogru + k.yanlis ? '%' + Math.round(100 * k.dogru / (k.dogru + k.yanlis)) : '—'}</td><td>${k.en_uzun_seri}</td></tr>`).join('')}</table></div>
-  <div class="kart"><h2>Son oyunların</h2><div class="liste">${s.liste.map(o => `<div class="oge"><div class="esnek">
-    <b>${esc(o.mod)}</b> <span class="soluk">· ${new Date(o.zaman * 1000).toLocaleString('tr')} · ${o.soru_sayisi} soru</span>
-    <div>${o.oyuncular.map(p => `${p.avatar} ${esc(p.ad)} <b>${p.puan}</b>`).join(' · ')}</div></div></div>`).join('') || '<div class="bos">Henüz bitmiş oyun yok.</div>'}</div></div>`;
+  const [j, s] = await Promise.all([api('siralama'), api('son-oyunlar')]); if (!j.ok) return;
+  $('#icerik').innerHTML = `<div class="kart"><h2>Sıralama</h2><table class="tablo"><tr><th>Oyuncu</th><th>Oyun</th><th>Galibiyet</th><th>Puan</th><th>Kandırdı</th><th>Buldu</th></tr>
+    ${j.liste.map(k => `<tr><td>${k.avatar} ${esc(k.ad)}</td><td>${k.oyun}</td><td>${k.galibiyet}</td><td>${k.toplam_puan}</td><td>${k.kandirma}</td><td>${k.bulma}</td></tr>`).join('')}</table></div>
+    <div class="kart"><h2>Son oyunlar</h2><div class="liste">${s.liste.map(o => `<div class="oge" style="display:block"><div class="soluk">${new Date(o.zaman * 1000).toLocaleString('tr-TR')} · ${o.tur_sayisi} tur</div>
+      ${o.oyuncular.map(p => `${p.avatar} ${esc(p.ad)} <b>${p.puan}</b>`).join(' · ')}</div>`).join('') || '<div class="bos">Henüz biten oyun yok.</div>'}</div></div>`;
 }
 function ekleSekmesi() {
-  $('#icerik').innerHTML = `<div class="kart"><h2>Arkadaşlarına soru yaz</h2>
-    <p class="soluk">Yazdığın soru sana hiç sorulmaz; diğerlerine oyunlarda gelir. Benzer bir soru varsa sistem kabul etmez.</p>
+  $('#icerik').innerHTML = `<div class="kart"><h2>Soru ekle</h2>
+    <p class="soluk">İyi bir E zaten sorusu: gerçek, şaşırtıcı ve cevabı kısa (1-3 kelime). Cevap tahmin edilemeyecek kadar tuhaf olursa yalanlar daha çok tutar.
+    Eklediğin soru sana hiç gelmez, diğerlerine bir kez gelir.</p>
     <label>Kategori</label><select id="eKat">${Object.entries(SAB.kategoriler).map(([k, v]) => `<option value="${k}" ${k === 'arkadas' ? 'selected' : ''}>${v.simge} ${v.ad}</option>`).join('')}</select>
-    <label>Soru</label><textarea id="eMetin" rows="2" maxlength="300"></textarea>
-    <label>Doğru cevap</label><input type="text" id="eDogru" maxlength="120">
-    <label>Yanlış şıklar</label><input type="text" id="eY1" maxlength="120" placeholder="1. yanlış"><div style="height:6px"></div>
-    <input type="text" id="eY2" maxlength="120" placeholder="2. yanlış"><div style="height:6px"></div><input type="text" id="eY3" maxlength="120" placeholder="3. yanlış">
-    <div class="hata" id="eHata"></div><button class="btn genis" onclick="soruGonder()">Soruyu ekle</button></div>`;
+    <label>Soru</label><textarea id="eMetin" rows="3" maxlength="300" placeholder="Örn: Singapur'da 1992'den beri neyin satışı yasaktır?"></textarea>
+    <label>Gerçek cevap (kısa)</label><input type="text" id="eCevap" maxlength="60" placeholder="Örn: Sakız">
+    <label>Aynı anlama gelen diğer yazımlar <span class="soluk">(| ile ayır, isteğe bağlı)</span></label><input type="text" id="eKabul" placeholder="Örn: çiklet|sakız satışı">
+    <div class="hata" id="eHata"></div><button class="btn genis" onclick="soruGonder()">Ekle</button></div>`;
 }
 async function soruGonder() {
-  const j = await api('soru-ekle', {kategori: $('#eKat').value, metin: $('#eMetin').value, dogru: $('#eDogru').value, yanlislar: [$('#eY1').value, $('#eY2').value, $('#eY3').value]});
+  const j = await api('soru-ekle', {kategori: $('#eKat').value, metin: $('#eMetin').value, cevap: $('#eCevap').value, kabul: $('#eKabul').value});
   if (!j.ok) return $('#eHata').textContent = j.hata;
-  bildirim('Soru eklendi! 🎉'); ekleSekmesi();
+  bildirim('Soru eklendi, teşekkürler!'); ekleSekmesi();
 }
 function profilSekmesi() {
   $('#icerik').innerHTML = `<div class="kart"><h2>${BEN.avatar} ${esc(BEN.ad)}</h2>
-    <p>${BEN.oyun} oyun · ${BEN.galibiyet} galibiyet · ${BEN.dogru} doğru · ${BEN.yanlis} yanlış · toplam ${BEN.toplam_puan} puan</p>
+    <p>${BEN.oyun} oyun · ${BEN.galibiyet} galibiyet · ${BEN.kandirma} kişiyi kandırdın · ${BEN.bulma} kez gerçeği buldun · ${BEN.kanma} kez kandın · toplam ${BEN.toplam_puan} puan</p>
     <label>Avatar</label><div class="cipler">${avatarlar.map(a => `<span class="cip ${a === BEN.avatar ? 'secili' : ''}" onclick="profilKaydet({avatar:'${a}'})">${a}</span>`).join('')}</div>
     <h3>Şifre değiştir</h3><input type="password" id="pEski" placeholder="Mevcut şifre"><div style="height:6px"></div>
     <input type="password" id="pYeni" placeholder="Yeni şifre"><div class="hata" id="pHata"></div>
@@ -554,36 +517,18 @@ async function profilKaydet(d) {
 async function cikisYap() { await api('cikis', {}); BEN = null; clearInterval(ozetYoklama); girisEkrani(); }
 async function yonetimSekmesi() {
   const j = await api('yonetim'); if (!j.ok) return;
-  const ai = j.yapay_zeka;
   $('#icerik').innerHTML = `
-  <div class="kart"><h2>Soru bankası</h2>
-    <p>${j.banka} hazır soru (${j.bilgi} farklı bilgi) · Arkadaş: ${j.ek.arkadas || 0} · Yapay zekâ: ${j.ek.yapay_zeka || 0}</p>
-    <h3>🤖 Yapay zekâ ile yeni soru üret</h3>
-    ${ai.aktif ? `<p class="soluk">Seçtiğin kategorilerde Claude yeni sorular yazar; var olan sorulara benzeyenler otomatik elenir.
-      Oyunlarda bir kategoride görmediğiniz soru azalınca da kendiliğinden üretir.</p>
-      <div class="cipler" id="aiKat">${Object.entries(SAB.kategoriler).filter(([k]) => k !== 'arkadas').map(([k, v]) => `<span class="cip" data-k="${k}" onclick="this.classList.toggle('secili')">${v.simge} ${v.ad}</span>`).join('')}</div>
-      <div class="satir" style="margin-top:10px"><select id="aiAdet" style="width:auto"><option>10</option><option selected>25</option><option>40</option></select><span class="soluk">soru / kategori</span>
-      <button class="btn" onclick="aiUret()" ${ai.calisiyor ? 'disabled' : ''}>${ai.calisiyor ? 'Üretiliyor…' : 'Üret'}</button></div>
-      ${ai.son_mesaj ? `<p class="soluk">Son üretim: ${esc(ai.son_mesaj)}</p>` : ''}`
-    : `<p class="soluk">Kapalı. Açmak için sunucuda <code>pip install --user anthropic</code> çalıştırıp uygulama klasörüne <code>anthropic_anahtar.txt</code> dosyasıyla API anahtarını koyun.</p>`}
-  </div>
-  <div class="kart"><h2>Kayıt kodu</h2><p class="soluk">Doluysa yalnızca bu kodu bilenler kayıt olabilir (oyunu sadece arkadaşların için kapatır).</p>
-    <div class="satir"><input type="text" id="yKod" class="esnek" value="${esc(j.kayit_kodu)}" placeholder="boş = herkes kayıt olabilir" style="flex:1"><button class="btn" onclick="kodKaydet()">Kaydet</button></div></div>
+  <div class="kart"><h2>Soru bankası</h2><p>${j.banka} hazır soru · arkadaşların eklediği: ${j.ek.arkadas || 0}</p></div>
+  <div class="kart"><h2>Kayıt kodu</h2><p class="soluk">Doluysa yalnızca bu kodu bilenler kayıt olabilir.</p>
+    <div class="satir"><input type="text" id="yKod" value="${esc(j.kayit_kodu)}" placeholder="boş = herkes kayıt olabilir" style="flex:1"><button class="btn" onclick="kodKaydet()">Kaydet</button></div></div>
   <div class="kart"><h2>Hatalı soru bildirimleri (${j.bildirimler.length})</h2><div class="liste">${j.bildirimler.map(b => `<div class="oge" style="align-items:flex-start"><div class="esnek">
     <div>${esc(b.metin)}</div><div class="soluk">Kayıtlı cevap: ${esc(b.dogru)} · ${esc(b.ad)}: “${esc(b.neden)}”</div></div>
-    <div class="liste"><button class="btn tehlike kucuk" onclick="soruKapat('${esc(b.bilgi)}',${b.id})">Soruyu kaldır</button>
-    <button class="btn ikincil kucuk" onclick="bildirimKapat(${b.id})">Yoksay</button></div></div>`).join('') || '<div class="bos">Bildirim yok.</div>'}</div></div>
+    <button class="btn ikincil kucuk" onclick="bildirimKapat(${b.id})">Tamam</button></div>`).join('') || '<div class="bos">Bildirim yok.</div>'}</div></div>
   <div class="kart"><h2>Oyuncular</h2><div class="liste">${j.kullanicilar.map(k => `<div class="oge"><span class="av">${k.avatar}</span><div class="esnek"><b>${esc(k.ad)}</b> ${k.yonetici ? '<span class="rozet">yönetici</span>' : ''}</div>
     ${k.id !== BEN.id ? `<button class="btn ikincil kucuk" onclick="yoneticiYap(${k.id},${!k.yonetici})">${k.yonetici ? 'Yöneticiliği al' : 'Yönetici yap'}</button>
     <button class="btn ikincil kucuk" onclick="sifreSifirla(${k.id})">Geçici şifre</button>` : ''}</div>`).join('')}</div></div>`;
 }
-async function aiUret() {
-  const k = [...document.querySelectorAll('#aiKat .secili')].map(x => x.dataset.k);
-  const j = await api('yonetim/yapay-zeka', {kategoriler: k, adet: +$('#aiAdet').value});
-  bildirim(esc(j.ok ? j.mesaj : j.hata)); if (j.ok) setTimeout(yonetimSekmesi, 500);
-}
 async function kodKaydet() { await api('yonetim/kayit-kodu', {kod: $('#yKod').value}); bildirim('Kaydedildi.'); }
-async function soruKapat(bilgi, id) { await api('yonetim/devre-disi', {bilgi, bildirim_id: id}); yonetimSekmesi(); }
 async function bildirimKapat(id) { await api('yonetim/bildirim-coz', {id}); yonetimSekmesi(); }
 async function yoneticiYap(id, y) { await api('yonetim/yonetici', {kullanici_id: id, yonetici: y}); yonetimSekmesi(); }
 async function sifreSifirla(id) {
