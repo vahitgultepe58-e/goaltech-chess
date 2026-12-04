@@ -6,6 +6,7 @@
 <base href="__TABAN__">
 <title>E zaten</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤥</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
 <style>
 :root{
   --bg:#f4f1ff;--panel:#ffffff;--panel2:#f0ecff;--text:#1d1733;--muted:#6b6487;--line:#e2dcf7;
@@ -109,6 +110,57 @@ label{display:block;font-size:.85rem;color:var(--muted);margin:10px 0 4px}
 .acik.dogru{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--panel2))}
 .acik b.m{font-size:1.1rem}.carpan{color:var(--warn);font-weight:800}
 .kurallar li{margin:4px 0}
+
+/* ---- oyun teması: mor-mavi zemin, beyaz kart, kalın yuvarlak butonlar ---- */
+:root,:root[data-theme],:root:not([data-theme="light"]){
+  --bg:#3a12a8;--panel:#2c1c8f;--panel2:#3b2ab0;--text:#ffffff;--muted:#cfc6ff;--line:#5643cf;
+  --brand:#ffb81c;--brand2:#ffd75e;--ok:#3fc24a;--bad:#ff4d6d;--warn:#ffb81c;--koyu:#1d2470;
+  --shadow:0 8px 24px rgba(10,0,60,.35)}
+html,body{background:linear-gradient(165deg,#2a0f9e 0%,#5b17c9 45%,#b0168f 100%) fixed;min-height:100%;
+  font-family:"Nunito",system-ui,sans-serif;font-weight:700}
+html{background-color:#6a1590}body{min-height:100vh}
+header .logo{color:#fff;font-weight:900;font-size:1.5rem}header .logo span{color:var(--brand)}
+#temaBtn{display:none}
+.kart{border:0;border-radius:26px;background:rgba(30,18,120,.72)}
+h2{font-weight:900}
+.btn{background:linear-gradient(#62e36f,#2bb43b);box-shadow:0 5px 0 #1b7e28;border-radius:18px;font-weight:900;margin-bottom:5px;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1b7e28}
+.btn.ikincil{background:linear-gradient(#f4f8ff,#cddcff);color:var(--koyu);box-shadow:0 5px 0 #7f98dc;text-shadow:none;border:0}
+.btn.tehlike{background:linear-gradient(#ff7a90,#e8324f);box-shadow:0 5px 0 #a81f37}
+.btn:disabled{background:#6b5fb8;box-shadow:0 5px 0 #3e3390}
+input[type=text],input[type=password],select,textarea{background:#fff;color:var(--koyu);border:0;border-radius:14px}
+.sekmeler button{background:rgba(255,255,255,.12);border:0;color:#fff}
+.sekmeler button.aktif{background:var(--brand);color:var(--koyu)}
+.cip{background:rgba(255,255,255,.14);border:0;color:#fff}.cip.secili{background:var(--brand);color:var(--koyu)}
+.oge{border:0;background:rgba(255,255,255,.1)}
+.rozet{background:rgba(255,255,255,.16);border:0;color:#fff}
+.kod{color:var(--brand)}
+.ust{justify-content:space-between}
+.saat{display:flex;justify-content:center;margin:2px 0 10px}
+.saat span{display:inline-flex;align-items:center;gap:8px;padding:6px 18px 6px 8px;border-radius:999px;background:var(--koyu);border:3px solid #3fd24a;font-size:1.25rem;font-weight:900;font-variant-numeric:tabular-nums}
+.saat span i{font-style:normal;font-size:1.5rem}
+.saat.az span{border-color:var(--bad)}
+.sorumetin{background:#fff;color:var(--koyu);border-radius:24px;padding:22px 18px;box-shadow:0 6px 0 #b9c6f2;font-size:1.15rem;font-weight:800;margin:6px 0 18px}
+.sorumetin small{display:block;color:#9aa3c9;font-size:.72rem;letter-spacing:.08em;margin-bottom:8px}
+.secenekler{grid-template-columns:1fr;gap:14px}
+.secenek{display:flex;align-items:center;gap:10px;justify-content:center;text-align:center;border:0;border-radius:20px;min-height:58px;
+  background:linear-gradient(#f6f9ff,#cfdcff);color:var(--koyu);box-shadow:0 5px 0 #7f98dc;font-weight:900;font-size:1.05rem;padding:12px 14px}
+.secenek:hover:not(:disabled){filter:brightness(1.05);border:0}
+.secenek .m{flex:1}
+.secenek.benim{background:linear-gradient(#ffe57a,#ffb81c);box-shadow:0 5px 0 #c98400}
+.secenek.dogru{background:linear-gradient(#7ee87a,#34bb3e);box-shadow:0 5px 0 #1f8a29;color:#fff}
+.secenek.elendi{opacity:.45;text-decoration:none}
+.secenek .yuz{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.2rem;box-shadow:0 0 0 2px #fff;flex:none}
+.secenek .kimler{position:static;display:flex;letter-spacing:0}
+.secenek .kimler span{width:28px;height:28px;margin-left:-8px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1rem;box-shadow:0 0 0 2px var(--koyu)}
+.secenek .bos-yer{width:34px;flex:none}
+.afis{text-align:center;padding:14px;border-radius:22px;background:var(--koyu);margin-bottom:14px;animation:gir .3s ease}
+.afis b{display:block;font-size:1.35rem;font-weight:900}
+.afis .puan{display:inline-block;margin-top:6px;padding:3px 12px;border-radius:999px;background:var(--bad);font-weight:900}
+.ob{background:rgba(255,255,255,.12);border:0;color:#fff}.ob.cevapladi{background:#2bb43b}
+.kazanc.arti{color:#7dff86}
+.podyum>div{background:rgba(255,255,255,.14);border:0}
+.tablo td,.tablo th{border-color:rgba(255,255,255,.15)}
 </style>
 </head>
 <body>
@@ -326,10 +378,9 @@ function gorunumIsle(v) {
 }
 function sayacCiz() {
   const v = OYUN; if (!v || !v.bitis) return;
-  const toplam = {yalan: v.ayar.yalan_sure, secim: v.ayar.secim_sure}[v.durum];
-  const kalan = Math.max(0, v.bitis - simdi());
-  const c = $('#sureCubuk'); if (c && toplam) { c.firstElementChild.style.width = Math.min(100, kalan / toplam * 100) + '%'; c.classList.toggle('az', kalan < 6); }
-  const t = $('#sureYazi'); if (t) t.textContent = Math.ceil(kalan);
+  const kalan = Math.max(0, Math.ceil(v.bitis - simdi()));
+  const t = $('#sureYazi'); if (t) t.textContent = String(Math.floor(kalan / 60)).padStart(2, '0') + ':' + String(kalan % 60).padStart(2, '0');
+  const s = $('#saat'); if (s) s.classList.toggle('az', kalan <= 5);
 }
 const oyuncuBul = id => OYUN.oyuncular.find(p => p.id === id);
 const adlar = ids => ids.map(id => { const p = oyuncuBul(id); return p ? p.avatar + ' ' + esc(p.ad) : '?'; }).join(', ');
@@ -338,11 +389,11 @@ function oyuncuBandi(v, tamamlayanlar) {
     <span>${p.avatar}</span><b>${esc(p.ad)}</b><span>${p.puan}</span>${tamamlayanlar && tamamlayanlar.includes(p.id) ? '✓' : ''}</div>`).join('')}</div>`;
 }
 function ustBilgi(v) {
-  return `<div class="ust"><span class="rozet">Tur ${v.tur_no + 1}/${v.tur_sayisi}</span>
-    ${v.soru.carpan > 1 ? '<span class="carpan">🔥 SON TUR · 2 KAT PUAN</span>' : ''}
-    <span class="rozet">${v.soru.simge} ${esc(v.soru.kategori_ad)}</span></div>`;
+  return `<div class="ust"><span class="rozet">${v.soru.simge} ${esc(v.soru.kategori_ad)}</span>
+    ${v.soru.carpan > 1 ? '<span class="rozet" style="background:var(--bad)">🔥 2 KAT PUAN</span>' : ''}</div>`;
 }
-function sureCubugu() { return `<div class="satir"><div class="surecubugu esnek" id="sureCubuk"><div style="width:100%"></div></div><b id="sureYazi"></b></div>`; }
+function sureCubugu() { return `<div class="saat" id="saat"><span><i>⏰</i><b id="sureYazi">00:00</b></span></div>`; }
+function soruKarti(v) { return `<div class="sorumetin"><small>SORU ${v.tur_no + 1}/${v.tur_sayisi}</small>${esc(v.soru.metin)}</div>`; }
 
 function lobiCiz(v) {
   const kurucu = v.kurucu_id === BEN.id, link = location.origin + location.pathname + '?oyun=' + v.id;
@@ -378,10 +429,10 @@ function paylas(link) {
 
 function yalanCiz(v) {
   $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${sureCubugu()}
-    <div class="sorumetin">${esc(v.soru.metin)}</div>
+    ${soruKarti(v)}
     <div id="yalanAlan">${v.benim_yalanim ? `<div class="bos">Yalanın: <b>“${esc(v.benim_yalanim)}”</b><br>Diğerleri bekleniyor…
       <div style="margin-top:8px"><button class="btn ikincil kucuk" onclick="yalanDegistir()">Değiştir</button></div></div>` :
-      `<label>Herkesi kandıracak bir cevap yaz</label><div class="yalankutu"><input type="text" id="yalanGir" maxlength="60" autocomplete="off" placeholder="Yalanın…">
+      `<label style="text-align:center">Diğerlerinin inanacağı bir cevap yaz</label><div class="yalankutu"><input type="text" id="yalanGir" maxlength="60" autocomplete="off" placeholder="Yalanın…">
       <button class="btn" onclick="yalanGonder()">Gönder</button></div><div class="hata" id="yalanHata"></div>`}</div>
     <div id="bant">${oyuncuBandi(v, v.yazanlar)}</div></div>`;
   const g = $('#yalanGir'); if (g) { g.focus(); g.onkeydown = e => { if (e.key === 'Enter') yalanGonder(); }; }
@@ -399,11 +450,10 @@ async function yalanGonder() {
 
 function secimCiz(v) {
   const secti = v.benim_secimim !== null && v.benim_secimim !== undefined;
-  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${sureCubugu()}
-    <div class="sorumetin">${esc(v.soru.metin)}</div>
-    <p class="soluk" style="text-align:center">${secti ? 'Seçimin alındı, diğerleri bekleniyor…' : 'Hangisi gerçek?'}</p>
+  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${sureCubugu()}${soruKarti(v)}
     <div class="secenekler">${v.secenekler.map(x => `<button class="secenek ${x.benim ? 'elendi' : ''} ${v.benim_secimim === x.id ? 'benim' : ''}"
-      ${x.benim || secti ? 'disabled' : ''} onclick="secimYap(${x.id})">${esc(x.metin)}${x.benim ? ' <span class="soluk">(senin yalanın)</span>' : ''}</button>`).join('')}</div>
+      ${x.benim || secti ? 'disabled' : ''} onclick="secimYap(${x.id})"><span class="m">${esc(x.metin)}</span></button>`).join('')}</div>
+    <p class="soluk" style="text-align:center">${secti ? 'Diğerleri bekleniyor…' : 'Doğru cevabı bul, tuzağa düşme!'}</p>
     ${oyuncuBandi(v, v.secenler)}</div>`;
   sayacCiz();
 }
@@ -414,24 +464,35 @@ async function secimYap(id) {
 }
 
 function sonucCiz(v) {
-  const kazanc = v.tur_sonucu.kazanc, carp = v.tur_sonucu.carpan;
-  const satir = x => {
-    if (x.dogru) return `<div class="acik dogru"><div>✅ <b class="m">${esc(x.metin)}</b> — <b>GERÇEK CEVAP</b></div>
-      <div class="soluk">${x.secenler.length ? 'Bulanlar: ' + adlar(x.secenler) + ` (+${1000 * carp})` : 'Kimse bulamadı!'}</div></div>`;
-    return `<div class="acik"><div>🤥 <b class="m">“${esc(x.metin)}”</b></div>
-      <div class="soluk">Bu ${adlar(x.sahipler)} yalanıydı. ${x.secenler.length ? adlar(x.secenler) + ' kandı! (+' + 500 * carp * x.secenler.length + ')' : 'Kimse kanmadı.'}</div></div>`;
-  };
+  const carp = v.tur_sonucu.carpan, ben = BEN.id, kazanc = v.tur_sonucu.kazanc;
+  const benimYalan = v.aciklama.find(x => x.sahipler.includes(ben));
+  const kandirdim = benimYalan ? benimYalan.secenler.length : 0;
+  const dogru = v.aciklama.find(x => x.dogru), buldum = dogru.secenler.includes(ben);
+  const kandim = v.aciklama.find(x => !x.dogru && x.secenler.includes(ben));
+  let afis = '';
+  if (kandirdim) afis += `<b>🎉 ${kandirdim} kişiyi kandırdın!</b>`;
+  if (buldum) afis += `<b>✅ Doğru cevap verdin</b>`;
+  else if (kandim) afis += `<b>😵 ${kandim.sahipler.map(id => esc(oyuncuBul(id)?.ad)).join(' ve ')} seni kandırdı</b>`;
+  else if (!kandirdim) afis += `<b>⌛ Bu tur puan yok</b>`;
+  if (kazanc[ben]) afis += `<span class="puan">+${kazanc[ben]} PUAN</span>`;
+  const yuz = id => `<span>${oyuncuBul(id)?.avatar || '?'}</span>`;
+  const pill = x => `<div class="secenek ${x.dogru ? 'dogru' : ''} ${x.sahipler.includes(ben) ? 'benim' : ''}" style="cursor:default">
+    ${x.dogru ? '<span class="yuz">✔️</span>' : `<span class="yuz" title="${x.sahipler.map(id => esc(oyuncuBul(id)?.ad)).join(', ')}">${oyuncuBul(x.sahipler[0])?.avatar || '?'}</span>`}
+    <span class="m">${esc(x.metin)}</span><span class="kimler">${x.secenler.map(yuz).join('')}</span></div>`;
   const sira = [...v.oyuncular].sort((a, b) => b.puan - a.puan);
-  const bekliyor = !v.devam.includes(BEN.id);
-  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}
-    <div class="sorumetin" style="font-size:1.1rem">${esc(v.soru.metin)}</div><div id="aciklamalar"></div>
-    <h3>Bu tur</h3><div class="liste">${sira.map(p => `<div class="oge"><span class="av">${p.avatar}</span><div class="esnek"><b>${esc(p.ad)}</b></div>
-      <span class="kazanc ${kazanc[p.id] ? 'arti' : ''}">+${kazanc[p.id] || 0}</span><b>${p.puan}</b></div>`).join('')}</div>
-    <div style="margin-top:12px"><button class="btn genis" ${bekliyor ? '' : 'disabled'} onclick="devamEt()">${bekliyor ? (v.tur_no + 1 >= v.tur_sayisi ? 'Sonuçlara geç' : 'Sonraki soru') : 'Diğerleri bekleniyor…'}</button></div></div>`;
-  // yalanlar tek tek açılır, gerçek en son
-  const kap = $('#aciklamalar'), tur = v.tur_no;
-  v.aciklama.forEach((x, i) => setTimeout(() => { if (OYUN && OYUN.durum === 'sonuc' && OYUN.tur_no === tur && $('#aciklamalar') === kap) { kap.insertAdjacentHTML('beforeend', satir(x)); ses(x.dogru ? 'dogru' : 'tik'); } }, (once => once ? 0 : 900 * i)(sonucGosterildi[v.id + ':' + tur])));
-  sonucGosterildi[v.id + ':' + tur] = true;
+  const bekliyor = !v.devam.includes(ben);
+  $('#ekran').innerHTML = `<div class="kart anim">${ustBilgi(v)}${soruKarti(v)}
+    <div class="afis">${afis}</div>
+    <div class="secenekler" id="aciklamalar"></div>
+    <div class="oyuncubant" style="margin-top:14px">${sira.map(p => `<div class="ob"><span>${p.avatar}</span><b>${esc(p.ad)}</b>
+      ${kazanc[p.id] ? `<span class="kazanc arti">+${kazanc[p.id]}</span>` : ''}<span>${p.puan}</span></div>`).join('')}</div>
+    <button class="btn genis" style="margin-top:12px" ${bekliyor ? '' : 'disabled'} onclick="devamEt()">${bekliyor ? (v.tur_no + 1 >= v.tur_sayisi ? 'Sonuçlar' : 'Devam') : 'Diğerleri bekleniyor…'}</button></div>`;
+  const kap = $('#aciklamalar'), tur = v.tur_no, anahtar = v.id + ':' + tur, hemen = sonucGosterildi[anahtar];
+  sonucGosterildi[anahtar] = true;
+  v.aciklama.forEach((x, i) => setTimeout(() => {
+    if ($('#aciklamalar') !== kap) return;
+    kap.insertAdjacentHTML('beforeend', pill(x)); if (!hemen) ses(x.dogru ? 'dogru' : 'tik');
+  }, hemen ? 0 : 500 * i));
 }
 const sonucGosterildi = {};
 async function devamEt() { const j = await api('oyun/' + OYUN_ID + '/devam', {}); if (j.ok) gorunumIsle(j.oyun); }
