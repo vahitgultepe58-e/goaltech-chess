@@ -22,7 +22,7 @@ Küçük bir arkadaş grubu (ör. 4 kişi) için tarayıcıda oynanan blöf + bi
 
 ## Soru bankası
 
-~275 elle yazılmış soru: **futbol (~95: Dünya Kupası tarihi, Avrupa kulüpleri, Türk futbolu, lakaplar, transferler,
+~410 elle yazılmış soru: **futbol (~200: Süper Lig ve beş büyük lig oyuncuları, takımları, transferleri, Dünya Kupası tarihi, Avrupa kulüpleri, Türk futbolu, lakaplar, transferler,
 kurallar, ilginç olaylar)**, garip yasaklar, hayvanlar, tarih, bilim, kelime ve marka adı kökenleri, coğrafya,
 markalar ve oyunlar, yemek, genel. Yeni soru eklemek için `kk_bankasi.py`'ye satır eklemek ya da oyundaki
 "Soru Ekle" sekmesini kullanmak yeterli.

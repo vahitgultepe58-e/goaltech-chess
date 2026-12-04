@@ -382,7 +382,7 @@ def soru_ekle(k):
         return hata('Soru ve doğru cevap gerekli.')
     if len(metin) > 300 or len(cevap) > 60:
         return hata('Soru ya da cevap çok uzun (cevap kısa olmalı ki yalanların arasında sırıtmasın).')
-    benzer = next((s for s in S.tum_sorular(O.ek_havuz()) if S.benzerlik(metin, s['metin']) > 0.75), None)
+    benzer = next((s for s in S.tum_sorular(O.ek_havuz()) if S.benzerlik(metin, s['metin']) > 0.9), None)
     if benzer:
         return hata('Bu soruya çok benzeyen bir soru zaten var: "' + benzer['metin'] + '"')
     bilgi = 'ark:' + S.bilgi_anahtari(metin)
