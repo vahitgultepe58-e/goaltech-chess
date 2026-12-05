@@ -300,6 +300,13 @@ def oyun_sec(k, oid):
     return _oyuncu_islem(k, oid, lambda o: O.sec(o, k['id'], sid))
 
 
+@app.post('/api/oyun/<oid>/durt')
+@giris_gerekli
+def oyun_durt(k, oid):
+    hedef = veri().get('kullanici_id')
+    return _oyuncu_islem(k, oid, lambda o: O.durt(o, k['id'], hedef))
+
+
 @app.post('/api/oyun/<oid>/devam')
 @giris_gerekli
 def oyun_devam(k, oid):

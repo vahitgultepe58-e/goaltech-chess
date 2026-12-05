@@ -17,7 +17,8 @@ KATEGORILER = {
     'cografya': ('Coğrafya', '🌍'),
     'marka': ('Markalar ve Oyunlar', '🏷️'),
     'yemek': ('Yemek', '🍕'),
-    'genel': ('Genel', '🎲'),
+    'kultur': ('Film, Dizi, Müzik', '🎬'),
+    'genel': ('Dünya Garipleri', '🎲'),
     'arkadas': ('Arkadaş Soruları', '🤝'),
 }
 
@@ -45,8 +46,21 @@ def _yap(kategori, metin, cevap, digerleri, kaynak='banka', bilgi=None):
 BANKA = [_yap(*s) for s in SORULAR]
 
 
+def _mesafe(a, b):
+    """Levenshtein uzaklığı."""
+    onceki = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        simdi = [i]
+        for j, y in enumerate(b, 1):
+            simdi.append(min(onceki[j] + 1, simdi[j - 1] + 1, onceki[j - 1] + (x != y)))
+        onceki = simdi
+    return onceki[-1]
+
+
 def cevap_ayni_mi(yazilan, soru):
-    """Yazılan yalan aslında doğru cevap mı? (birebir, tüm kelimeleri içeriyor ya da ufak yazım farkı)"""
+    """Yazılan yalan aslında doğru cevap mı?
+    Yalnızca birebir aynısı, aynı kelimelerin farklı sırası ya da uzun cevaplarda tek harflik yazım hatası sayılır.
+    (Almanya/Albanya, Avusturya/Avustralya gibi farklı şeyler yalan olarak kabul edilir.)"""
     y = normal(yazilan)
     if not y:
         return False
@@ -54,12 +68,9 @@ def cevap_ayni_mi(yazilan, soru):
         n = normal(c)
         if not n:
             continue
-        if y == n:
+        if y == n or sorted(y.split()) == sorted(n.split()):
             return True
-        kel = n.split()
-        if len(kel) > 1 and all(k in y.split() for k in kel):
-            return True
-        if len(n) >= 5 and SequenceMatcher(None, y, n).ratio() >= 0.83:
+        if len(n) >= 8 and abs(len(y) - len(n)) <= 1 and _mesafe(y, n) <= 1:
             return True
     return False
 

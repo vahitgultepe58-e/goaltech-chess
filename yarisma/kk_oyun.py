@@ -55,7 +55,7 @@ def yeni_oyun(kurucu, ayar=None):
          'ayar': {'tur': 7, 'yalan_sure': 45, 'secim_sure': 30, 'kategoriler': []},
          'oyuncular': [_oyuncu_kaydi(kurucu)], 'sorular': [], 'tur_no': -1, 'bitis': 0,
          'yalanlar': {}, 'secimler': {}, 'devam': [], 'secenekler': [], 'tur_sonucu': None,
-         'gecmis': [], 'sonuc': None}
+         'gecmis': [], 'sonuc': None, 'durtmeler': []}
     ayar_guncelle(o, ayar or {})
     return o
 
@@ -244,6 +244,35 @@ def devam(o, kid, simdi=None):
         _ilerlet(o, simdi)
 
 
+def _bekleyenler(o):
+    """Bu aşamada henüz işini yapmamış (yalan yazmamış / seçmemiş / devam dememiş) aktif oyuncular."""
+    d = o['durum']
+    aktif = _aktifler(o)
+    if d == 'yalan':
+        return [p['id'] for p in aktif if str(p['id']) not in o['yalanlar']]
+    if d == 'secim':
+        return [p['id'] for p in aktif if str(p['id']) not in o['secimler'] and _secebilecek(o, p['id'])]
+    if d == 'sonuc':
+        return [p['id'] for p in aktif if p['id'] not in o['devam']]
+    return []
+
+
+def durt(o, kid, hedef, simdi=None):
+    """İşini bitiren oyuncu, bekleyen arkadaşını dürter (aynı kişiye 8 sn'de bir)."""
+    simdi = time.time() if simdi is None else simdi
+    bekleyen = _bekleyenler(o)
+    if kid in bekleyen:
+        return 'Önce kendi hamleni yap!'
+    if hedef not in bekleyen or hedef == kid:
+        return 'O zaten hazır.'
+    liste = o.setdefault('durtmeler', [])
+    if any(d['kimden'] == kid and d['kime'] == hedef and simdi - d['zaman'] < 8 for d in liste):
+        return 'Biraz bekle, az önce dürttün.'
+    liste.append({'kimden': kid, 'kime': hedef, 'zaman': simdi})
+    del liste[:-40]
+    return None
+
+
 def siralama(o):
     return sorted(o['oyuncular'], key=lambda p: (-p['puan'], -p['kandirma'], p['ad']))
 
@@ -300,8 +329,10 @@ def gorunum(o, kid, simdi=None):
          'bitis': o['bitis'], 'tur_no': o['tur_no'], 'tur_sayisi': len(o['sorular']) or o['ayar']['tur'],
          'ben': kid,
          'oyuncular': [{k: p[k] for k in ('id', 'ad', 'avatar', 'puan', 'ayrildi', 'bulma', 'kandirma', 'kanma')}
-                       | {'cevrimici': True} for p in o['oyuncular']],
-         'sonuc': o['sonuc']}
+                       for p in o['oyuncular']],
+         'sonuc': o['sonuc'], 'bekleyenler': _bekleyenler(o),
+         'durtmeler': [{'kimden': d['kimden'], 'zaman': d['zaman']} for d in o.get('durtmeler', [])
+                       if d['kime'] == kid and simdi - d['zaman'] < 15]}
     if d in ('yalan', 'secim', 'sonuc'):
         s = o['sorular'][o['tur_no']]
         g['soru'] = {'metin': s['metin'], 'kategori': s['kategori'],

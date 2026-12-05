@@ -38,7 +38,11 @@ class SoruBankasi(unittest.TestCase):
             self.assertTrue(S.cevap_ayni_mi(y, s), y)
         for y in ['Notts County', 'Arsenal', 'FC']:
             self.assertFalse(S.cevap_ayni_mi(y, s), y)
-        self.assertTrue(S.cevap_ayni_mi('ıslanda', {'cevap': 'İzlanda', 'kabul': []}))
+        # benzer ama farklı şeyler yalan olarak kabul edilmeli
+        for y, a in [('Albanya', 'Almanya'), ('Avustralya', 'Avusturya'), ('Kuzey Kore', 'Güney Kore'), ('45', '38')]:
+            self.assertFalse(S.cevap_ayni_mi(y, {'cevap': a, 'kabul': []}), y)
+        for s in S.BANKA:   # kabul listesindeki her yazım gerçekten doğru sayılmalı, cevabın kendisi de
+            self.assertTrue(S.cevap_ayni_mi(s['cevap'], s))
 
     def test_secim_gorulenleri_atlar(self):
         gorulen = {s['bilgi'] for s in S.BANKA[:-5]}
@@ -88,6 +92,17 @@ class Oyun(unittest.TestCase):
         for k in self.k:
             O.devam(o, k['id'], simdi=4)
         self.assertEqual((o['durum'], o['tur_no']), ('yalan', 1))
+
+    def test_durtme(self):
+        o = self.kur()
+        a, b, c = (k['id'] for k in self.k)
+        self.assertEqual(O.durt(o, a, b, simdi=1), 'Önce kendi hamleni yap!')
+        O.yalan_yaz(o, a, 'uydurma bir şey', simdi=1)
+        self.assertIsNone(O.durt(o, a, b, simdi=2))
+        self.assertEqual(O.durt(o, a, b, simdi=3), 'Biraz bekle, az önce dürttün.')
+        self.assertEqual(len(O.gorunum(o, b, simdi=3)['durtmeler']), 1)
+        self.assertEqual(O.gorunum(o, c, simdi=3)['durtmeler'], [])
+        self.assertIsNone(O.durt(o, a, b, simdi=11))
 
     def test_son_tur_iki_kat_ve_zaman_asimi(self):
         o = self.kur(tur=3)

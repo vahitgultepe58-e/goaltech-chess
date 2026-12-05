@@ -161,12 +161,19 @@ input[type=text],input[type=password],select,textarea{background:#fff;color:var(
 .kazanc.arti{color:#7dff86}
 .podyum>div{background:rgba(255,255,255,.14);border:0}
 .tablo td,.tablo th{border-color:rgba(255,255,255,.15)}
+.durtler{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin-top:10px}
+.durtbtn{border:0;border-radius:999px;padding:7px 12px;background:linear-gradient(#ffe57a,#ffb81c);color:var(--koyu);font-weight:900;box-shadow:0 3px 0 #c98400;cursor:pointer;font-family:inherit}
+.durtbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #c98400}
+.salla{animation:salla .5s ease}
+@keyframes salla{0%,100%{transform:none}20%{transform:translateX(-10px) rotate(-1deg)}40%{transform:translateX(10px) rotate(1deg)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
+#sesBtn{font-size:1.1rem}
 </style>
 </head>
 <body>
 <header>
   <div class="logo" onclick="anaSayfa()">🤥 E <span>zaten</span></div>
   <button class="btn ikincil kucuk" id="temaBtn" onclick="temaDegistir()" title="Tema">🌓</button>
+  <button class="btn ikincil kucuk" id="sesBtn" onclick="sesDegistir()" title="Ses">🔊</button>
   <div id="ustKullanici" class="satir gizli"></div>
 </header>
 <main class="kap" id="ekran"></main>
@@ -199,17 +206,86 @@ function bildirim(html, sure = 3500) {
   const t = $('#toast'); t.innerHTML = html; t.classList.remove('gizli');
   clearTimeout(t._z); if (sure) t._z = setTimeout(() => t.classList.add('gizli'), sure);
 }
-function ses(tur) {
-  if (!sesAcik) return;
-  try {
-    const c = ses.c || (ses.c = new (window.AudioContext || window.webkitAudioContext)());
-    const o = c.createOscillator(), g = c.createGain(); o.connect(g); g.connect(c.destination);
-    const f = {dogru: [660, 880], yanlis: [300, 200], tik: [500, 500], davet: [520, 780]}[tur] || [440, 440];
-    o.frequency.setValueAtTime(f[0], c.currentTime); o.frequency.linearRampToValueAtTime(f[1], c.currentTime + .15);
-    g.gain.setValueAtTime(.08, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + .3);
-    o.start(); o.stop(c.currentTime + .3);
-  } catch (e) {}
+// ---------------------------------------------------------------- ses ve müzik (tarayıcıda üretilir, dosya yok)
+const SES = {ctx: null, ana: null, muzikKanal: null, mod: null, zamanlayici: null, adim: 0};
+try { sesAcik = localStorage.getItem('ez_ses') !== '0'; } catch (e) {}
+function ctxAl() {
+  if (!SES.ctx) {
+    const C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    SES.ctx = new C(); SES.ana = SES.ctx.createGain(); SES.ana.connect(SES.ctx.destination);
+    SES.muzikKanal = SES.ctx.createGain(); SES.muzikKanal.gain.value = .55; SES.muzikKanal.connect(SES.ana);
+    SES.ana.gain.value = sesAcik ? 1 : 0;
+  }
+  if (SES.ctx.state === 'suspended') SES.ctx.resume();
+  return SES.ctx;
 }
+document.addEventListener('pointerdown', () => { ctxAl(); if (SES.bekleyenMod) { const m = SES.bekleyenMod; SES.bekleyenMod = null; muzikAyarla(m); } });
+function nota(frek, sure = .2, tip = 'sine', hacim = .1, gecikme = 0, hedef = null, kayma = null) {
+  const c = SES.ctx; if (!c || !frek) return;
+  const t = c.currentTime + gecikme, o = c.createOscillator(), g = c.createGain();
+  o.type = tip; o.frequency.setValueAtTime(frek, t); if (kayma) o.frequency.exponentialRampToValueAtTime(kayma, t + sure);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(hacim, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  o.connect(g); g.connect(hedef || SES.ana); o.start(t); o.stop(t + sure + .05);
+}
+function gurultu(sure = .05, hacim = .05, gecikme = 0, hedef = null, filtre = 7000) {
+  const c = SES.ctx; if (!c) return;
+  const t = c.currentTime + gecikme, b = c.createBuffer(1, c.sampleRate * sure, c.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = b;
+  f.type = 'highpass'; f.frequency.value = filtre; g.gain.setValueAtTime(hacim, t); g.gain.exponentialRampToValueAtTime(.0001, t + sure);
+  s.connect(f); f.connect(g); g.connect(hedef || SES.ana); s.start(t);
+}
+const hz = n => 440 * Math.pow(2, (n - 69) / 12);   // MIDI nota -> frekans
+const MUZIK = {
+  // sakin bekleme: Cmaj7 - Am7 - Fmaj7 - G, yumuşak arpej
+  bekleme: {bpm: 96, akorlar: [[48, 60, 64, 67, 71], [45, 57, 60, 64, 67], [41, 57, 60, 65, 69], [43, 55, 59, 62, 67]],
+    cal(a, s) {
+      if (s % 8 === 0) nota(hz(a[0]), 1.6, 'sine', .16, 0, SES.muzikKanal);
+      const sira = [1, 2, 3, 4, 3, 2, 3, 4]; nota(hz(a[sira[s % 8]] + 12), .45, 'triangle', .045, 0, SES.muzikKanal);
+      if (s % 4 === 2) gurultu(.04, .012, 0, SES.muzikKanal);
+    }},
+  // gergin oyun: Am - F - G - E, nabız gibi bas, hızlı hi-hat
+  oyun: {bpm: 128, akorlar: [[45, 57, 60, 64], [41, 57, 60, 65], [43, 55, 59, 62], [40, 56, 59, 64]],
+    cal(a, s) {
+      if (s % 4 === 0) nota(150, .18, 'sine', .22, 0, SES.muzikKanal, 45);          // davul
+      if (s % 2 === 0) nota(hz(a[0]), .16, 'sawtooth', .035, 0, SES.muzikKanal);   // bas
+      gurultu(.03, s % 2 ? .018 : .008, 0, SES.muzikKanal);                          // hi-hat
+      if (s % 8 === 3 || s % 8 === 6) nota(hz(a[1 + (s % 3)] + 12), .12, 'square', .02, 0, SES.muzikKanal);
+    }},
+};
+function muzikAyarla(mod) {
+  if (!sesAcik) { SES.istenenMod = mod; mod = null; }
+  if (SES.mod === mod) return;
+  clearInterval(SES.zamanlayici); SES.mod = mod; SES.adim = 0;
+  if (!mod) return;
+  if (!ctxAl() || SES.ctx.state !== 'running') { SES.mod = null; SES.bekleyenMod = mod; return; }
+  const m = MUZIK[mod], ms = 60000 / m.bpm / 2;
+  SES.zamanlayici = setInterval(() => { const s = SES.adim++; m.cal(m.akorlar[Math.floor(s / 8) % m.akorlar.length], s); }, ms);
+}
+function sesDegistir() {
+  sesAcik = !sesAcik; try { localStorage.setItem('ez_ses', sesAcik ? '1' : '0'); } catch (e) {}
+  if (ctxAl()) SES.ana.gain.value = sesAcik ? 1 : 0;
+  const b = $('#sesBtn'); if (b) b.textContent = sesAcik ? '🔊' : '🔇';
+  if (sesAcik) { const m = SES.istenenMod; SES.mod = '-'; muzikAyarla(m || null); } else muzikAyarla(null);
+}
+function ses(tur) {
+  if (!sesAcik || !ctxAl()) return;
+  const n = (m, d, g, tip = 'triangle', h = .12) => nota(hz(m), d, tip, h, g);
+  switch (tur) {
+    case 'tik': nota(1200, .05, 'square', .04); break;
+    case 'geri': nota(880, .09, 'square', .07); nota(440, .09, 'square', .04, .0); break;     // son saniyeler
+    case 'gonder': nota(300, .18, 'sine', .12, 0, null, 900); break;
+    case 'ac': nota(520, .12, 'triangle', .09, 0, null, 780); break;
+    case 'dogru': [72, 76, 79, 84].forEach((m, i) => n(m, .25, i * .08)); break;
+    case 'yanlis': n(62, .25, 0, 'sawtooth', .06); n(57, .35, .18, 'sawtooth', .06); break;
+    case 'kandirdin': [67, 72, 76, 79, 84, 88].forEach((m, i) => n(m, .3, i * .07, 'square', .07)); gurultu(.4, .05, .4, null, 3000); break;
+    case 'durt': nota(180, .12, 'square', .12); nota(180, .12, 'square', .12, .18); break;
+    case 'davet': n(76, .2, 0); n(83, .3, .12); break;
+    case 'final': [60, 64, 67, 72, 67, 72, 76, 79].forEach((m, i) => n(m, i === 7 ? .8 : .22, i * .13, 'square', .07)); break;
+    default: nota(440, .1);
+  }
+}
+
 const simdi = () => Date.now() / 1000 + zamanFark;
 
 // ---------------------------------------------------------------- giriş
@@ -273,7 +349,7 @@ async function ozetAl() {
 async function davetReddet(id) { $('#toast').classList.add('gizli'); await api('davet/' + id + '/reddet', {}); ozetAl(); }
 
 function anaSayfa() {
-  durdur(); OYUN_ID = null; OYUN = null;
+  durdur(); OYUN_ID = null; OYUN = null; muzikAyarla(null);
   if (!BEN) return girisEkrani();
   const sekmeler = [['oyna', '🎮 Oyna'], ['nasil', '❓ Nasıl oynanır'], ['havuz', '📊 Soru Havuzu'], ['gecmis', '🕘 Gördüklerim'],
     ['siralama', '🏆 Sıralama'], ['ekle', '✍️ Soru Ekle'], ['profil', '👤 Profil']];
@@ -366,10 +442,18 @@ function gorunumIsle(v) {
   if (!v || v.id !== OYUN_ID) return;
   zamanFark = v.simdi - Date.now() / 1000;
   const once = OYUN; OYUN = v;
-  const anahtar = JSON.stringify({...v, simdi: 0});
+  for (const d of v.durtmeler || []) {
+    if (d.zaman <= sonDurtme) continue;
+    sonDurtme = d.zaman; ses('durt'); try { navigator.vibrate && navigator.vibrate([150, 80, 150]); } catch (e) {}
+    const e = $('#ekran'); e.classList.remove('salla'); void e.offsetWidth; e.classList.add('salla');
+    bildirim(`👉 <b>${esc(oyuncuBul(d.kimden)?.ad)}</b> seni dürtüyor, acele et!`, 2500);
+  }
+  const anahtar = JSON.stringify({...v, simdi: 0, durtmeler: 0});
   if (anahtar === sonGorunumAnahtari) return;
   sonGorunumAnahtari = anahtar;
-  if (once && once.durum !== v.durum) ses(v.durum === 'sonuc' ? 'davet' : 'tik');
+  if (once && once.durum !== v.durum) ses(v.durum === 'sonuc' ? 'ac' : 'tik');
+  muzikAyarla({lobi: 'bekleme', yalan: 'oyun', secim: 'oyun', sonuc: 'bekleme'}[v.durum] || null);
+  if (v.durum === 'bitti' && once && once.durum !== 'bitti') ses('final');
   // yazı yazarken ekran yenilenip yazdığın silinmesin
   if (once && once.durum === 'yalan' && v.durum === 'yalan' && once.tur_no === v.tur_no && $('#yalanGir')) {
     return yalanDurumGuncelle(v);
@@ -381,6 +465,18 @@ function sayacCiz() {
   const kalan = Math.max(0, Math.ceil(v.bitis - simdi()));
   const t = $('#sureYazi'); if (t) t.textContent = String(Math.floor(kalan / 60)).padStart(2, '0') + ':' + String(kalan % 60).padStart(2, '0');
   const s = $('#saat'); if (s) s.classList.toggle('az', kalan <= 5);
+  if (s && kalan <= 5 && kalan > 0 && kalan !== SES.sonTik) { SES.sonTik = kalan; ses('geri'); }
+}
+let sonDurtme = Date.now() / 1000;
+function durtSatiri(v) {
+  const b = v.bekleyenler || [];
+  if (b.includes(BEN.id) || !b.length) return '';
+  return `<div class="durtler"><span class="soluk">Bekleniyor:</span>${b.map(id => `<button class="durtbtn" onclick="durt(${id})">👉 ${esc(oyuncuBul(id)?.ad)}</button>`).join('')}</div>`;
+}
+async function durt(id) {
+  const j = await api('oyun/' + OYUN_ID + '/durt', {kullanici_id: id});
+  if (!j.ok) return bildirim(esc(j.hata), 1800);
+  ses('gonder'); bildirim('👉 Dürtüldü!', 1200);
 }
 const oyuncuBul = id => OYUN.oyuncular.find(p => p.id === id);
 const adlar = ids => ids.map(id => { const p = oyuncuBul(id); return p ? p.avatar + ' ' + esc(p.ad) : '?'; }).join(', ');
@@ -434,17 +530,17 @@ function yalanCiz(v) {
       <div style="margin-top:8px"><button class="btn ikincil kucuk" onclick="yalanDegistir()">Değiştir</button></div></div>` :
       `<label style="text-align:center">Diğerlerinin inanacağı bir cevap yaz</label><div class="yalankutu"><input type="text" id="yalanGir" maxlength="60" autocomplete="off" placeholder="Yalanın…">
       <button class="btn" onclick="yalanGonder()">Gönder</button></div><div class="hata" id="yalanHata"></div>`}</div>
-    <div id="bant">${oyuncuBandi(v, v.yazanlar)}</div></div>`;
+    <div id="bant">${oyuncuBandi(v, v.yazanlar)}${durtSatiri(v)}</div></div>`;
   const g = $('#yalanGir'); if (g) { g.focus(); g.onkeydown = e => { if (e.key === 'Enter') yalanGonder(); }; }
   sayacCiz();
 }
-function yalanDurumGuncelle(v) { const b = $('#bant'); if (b) b.innerHTML = oyuncuBandi(v, v.yazanlar); }
+function yalanDurumGuncelle(v) { const b = $('#bant'); if (b) b.innerHTML = oyuncuBandi(v, v.yazanlar) + durtSatiri(v); }
 function yalanDegistir() { OYUN.benim_yalanim = null; yalanCiz(OYUN); }
 async function yalanGonder() {
   const metin = $('#yalanGir').value.trim(); if (!metin) return;
   const j = await api('oyun/' + OYUN_ID + '/yalan', {metin});
   if (!j.ok) { $('#yalanHata').textContent = j.hata; ses('yanlis'); return; }
-  OYUN = j.oyun; sonGorunumAnahtari = JSON.stringify({...j.oyun, simdi: 0});
+  ses('gonder'); OYUN = j.oyun; sonGorunumAnahtari = JSON.stringify({...j.oyun, simdi: 0});
   if (j.oyun.durum === 'yalan') yalanCiz(j.oyun); else { sonGorunumAnahtari = ''; gorunumIsle(j.oyun); }
 }
 
@@ -454,13 +550,13 @@ function secimCiz(v) {
     <div class="secenekler">${v.secenekler.map(x => `<button class="secenek ${x.benim ? 'elendi' : ''} ${v.benim_secimim === x.id ? 'benim' : ''}"
       ${x.benim || secti ? 'disabled' : ''} onclick="secimYap(${x.id})"><span class="m">${esc(x.metin)}</span></button>`).join('')}</div>
     <p class="soluk" style="text-align:center">${secti ? 'Diğerleri bekleniyor…' : 'Doğru cevabı bul, tuzağa düşme!'}</p>
-    ${oyuncuBandi(v, v.secenler)}</div>`;
+    ${oyuncuBandi(v, v.secenler)}${durtSatiri(v)}</div>`;
   sayacCiz();
 }
 async function secimYap(id) {
   const j = await api('oyun/' + OYUN_ID + '/sec', {secenek: id});
   if (!j.ok) return bildirim(esc(j.hata));
-  gorunumIsle(j.oyun);
+  ses('gonder'); gorunumIsle(j.oyun);
 }
 
 function sonucCiz(v) {
@@ -486,12 +582,13 @@ function sonucCiz(v) {
     <div class="secenekler" id="aciklamalar"></div>
     <div class="oyuncubant" style="margin-top:14px">${sira.map(p => `<div class="ob"><span>${p.avatar}</span><b>${esc(p.ad)}</b>
       ${kazanc[p.id] ? `<span class="kazanc arti">+${kazanc[p.id]}</span>` : ''}<span>${p.puan}</span></div>`).join('')}</div>
-    <button class="btn genis" style="margin-top:12px" ${bekliyor ? '' : 'disabled'} onclick="devamEt()">${bekliyor ? (v.tur_no + 1 >= v.tur_sayisi ? 'Sonuçlar' : 'Devam') : 'Diğerleri bekleniyor…'}</button></div>`;
+    <button class="btn genis" style="margin-top:12px" ${bekliyor ? '' : 'disabled'} onclick="devamEt()">${bekliyor ? (v.tur_no + 1 >= v.tur_sayisi ? 'Sonuçlar' : 'Devam') : 'Diğerleri bekleniyor…'}</button>${durtSatiri(v)}</div>`;
   const kap = $('#aciklamalar'), tur = v.tur_no, anahtar = v.id + ':' + tur, hemen = sonucGosterildi[anahtar];
   sonucGosterildi[anahtar] = true;
+  if (!hemen) setTimeout(() => ses(kandirdim ? 'kandirdin' : buldum ? 'dogru' : kandim ? 'yanlis' : 'tik'), 500 * v.aciklama.length);
   v.aciklama.forEach((x, i) => setTimeout(() => {
     if ($('#aciklamalar') !== kap) return;
-    kap.insertAdjacentHTML('beforeend', pill(x)); if (!hemen) ses(x.dogru ? 'dogru' : 'tik');
+    kap.insertAdjacentHTML('beforeend', pill(x)); if (!hemen) ses('ac');
   }, hemen ? 0 : 500 * i));
 }
 const sonucGosterildi = {};
@@ -568,7 +665,7 @@ function profilSekmesi() {
     <h3>Şifre değiştir</h3><input type="password" id="pEski" placeholder="Mevcut şifre"><div style="height:6px"></div>
     <input type="password" id="pYeni" placeholder="Yeni şifre"><div class="hata" id="pHata"></div>
     <div class="satir"><button class="btn" onclick="profilKaydet({eski_sifre:$('#pEski').value,yeni_sifre:$('#pYeni').value})">Şifreyi değiştir</button>
-    <button class="btn ikincil" onclick="sesAcik=!sesAcik;bildirim('Ses '+(sesAcik?'açık':'kapalı'))">🔊 Ses</button>
+    
     <button class="btn tehlike" onclick="cikisYap()">Çıkış yap</button></div></div>`;
 }
 async function profilKaydet(d) {
@@ -597,6 +694,7 @@ async function sifreSifirla(id) {
   const j = await api('yonetim/sifre-sifirla', {kullanici_id: id}); if (j.ok) alert('Geçici şifre: ' + j.gecici_sifre);
 }
 basla();
+if (!sesAcik) $('#sesBtn').textContent = '🔇';
 </script>
 </body>
 </html>
