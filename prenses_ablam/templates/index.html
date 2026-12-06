@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prenses Ablam · TUS / YÖKDİL Sağlık İngilizcesi</title>
+<meta name="description" content="Tıp öğrencileri için TUS yabancı dil, YÖKDİL Sağlık ve YDS hazırlık: en sık çıkan kelimeler, bağlaçlar, dilbilgisi, tıbbi terimler, kartlar ve açıklamalı sorular.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👑</text></svg>">
+<style>
+:root{
+  --bg:#fbf7fa; --kart:#ffffff; --yazi:#2a2230; --soluk:#6f6478; --cizgi:#ece3ea;
+  --ana:#b03a78; --ana-koyu:#8a2b5e; --ana-acik:#fbe8f2; --yesil:#2e7d55; --yesil-acik:#e3f4ea;
+  --kirmizi:#c0392b; --kirmizi-acik:#fdecea; --sari:#b7791f; --sari-acik:#fdf3e1;
+  --golge:0 1px 2px rgba(60,20,50,.06),0 4px 16px rgba(60,20,50,.06); --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#18131b;--kart:#221b26;--yazi:#f1e9f3;--soluk:#a99db0;--cizgi:#372c3c;--ana:#e27bb0;--ana-koyu:#f0a3ca;
+  --ana-acik:#3a2233;--yesil:#6fcf97;--yesil-acik:#1f3328;--kirmizi:#ef8a80;--kirmizi-acik:#3a2220;--sari:#f0c36d;--sari-acik:#3a3020;
+  --golge:0 1px 2px rgba(0,0,0,.3)}
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--yazi);line-height:1.5}
+header{background:linear-gradient(135deg,#8a2b5e,#b03a78 55%,#d46a9f);color:#fff;padding:18px 16px 0}
+.ust{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.logo small{display:block;font-size:13px;font-weight:500;opacity:.85;letter-spacing:0}
+nav{max-width:1100px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{background:none;border:0;color:#fff;opacity:.8;padding:10px 14px;border-radius:10px 10px 0 0;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+nav button:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav button.aktif{background:var(--bg);color:var(--ana-koyu);opacity:1}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 60px}
+.bolum{display:none}.bolum.aktif{display:block}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:20px;margin:24px 0 10px}h3{font-size:16px;margin:0 0 6px}
+p.alt{color:var(--soluk);margin:0 0 16px}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:16px;box-shadow:var(--golge)}
+.izgara{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.sayilar{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0}
+.sayi{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);padding:14px}
+.sayi b{display:block;font-size:28px;color:var(--ana);font-variant-numeric:tabular-nums}
+.sayi span{color:var(--soluk);font-size:14px}
+.btn{background:var(--ana);color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--ana-koyu)}
+.btn.ikincil{background:var(--ana-acik);color:var(--ana-koyu)}
+.btn.yesil{background:var(--yesil)}.btn.kirmizi{background:var(--kirmizi)}.btn.sari{background:var(--sari)}
+.btn:disabled{opacity:.5;cursor:default}
+.araclar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+input[type=search],select{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi)}
+input[type=search]{flex:1;min-width:200px}
+.etiket{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--ana-acik);color:var(--ana-koyu)}
+.etiket.o1{background:var(--kirmizi-acik);color:var(--kirmizi)}.etiket.o2{background:var(--sari-acik);color:var(--sari)}.etiket.o3{background:var(--yesil-acik);color:var(--yesil)}
+.kelime .en{font-size:19px;font-weight:700}
+.kelime .tr{margin:4px 0;font-weight:600;color:var(--ana-koyu)}
+.kelime .ornek{font-style:italic;color:var(--soluk);font-size:14px}
+.kelime .es{font-size:13px;margin-top:6px}
+.kelime .alt-satir{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.kelime.bilinen{border-color:var(--yesil);background:linear-gradient(0deg,var(--yesil-acik),var(--kart) 60%)}
+.kucuk{font-size:13px;padding:5px 10px;border-radius:8px}
+.ses{background:none;border:1px solid var(--cizgi);border-radius:8px;cursor:pointer;padding:3px 8px;color:var(--yazi)}
+table{width:100%;border-collapse:collapse;background:var(--kart);border-radius:var(--r);overflow:hidden;border:1px solid var(--cizgi)}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--cizgi);vertical-align:top;font-size:14px}
+th{background:var(--ana-acik);color:var(--ana-koyu);font-size:13px}
+td.b{font-weight:700;white-space:nowrap}
+td i{color:var(--soluk)}
+.tablo-kap{overflow-x:auto}
+details{background:var(--kart);border:1px solid var(--cizgi);border-radius:var(--r);margin-bottom:10px;box-shadow:var(--golge)}
+summary{padding:14px 16px;font-weight:700;cursor:pointer}
+details ul{margin:0;padding:0 16px 8px 36px}
+details li{margin-bottom:6px}
+.ipucu{margin:0 16px 14px;padding:10px 12px;background:var(--sari-acik);border-radius:10px;font-size:14px}
+/* flashcard */
+.fkart{perspective:1000px;max-width:560px;margin:10px auto;height:280px;cursor:pointer}
+.fic{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.fkart.dondu .fic{transform:rotateY(180deg)}
+.yuz{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--kart);border:1px solid var(--cizgi);box-shadow:var(--golge)}
+.yuz.arka{transform:rotateY(180deg);background:var(--ana-acik)}
+.yuz .buyuk{font-size:32px;font-weight:800}
+.yuz .orta{font-size:20px;font-weight:700;color:var(--ana-koyu)}
+.yuz .ornek{font-style:italic;color:var(--soluk);margin-top:10px}
+.ortala{text-align:center}
+.kutu-cubuk{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.kutu-cubuk span{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--kart);border:1px solid var(--cizgi)}
+/* test */
+.soru-metin{white-space:pre-line;background:var(--ana-acik);padding:12px 14px;border-radius:10px;margin-bottom:12px;font-size:15px}
+.soru-govde{font-size:17px;font-weight:600;margin-bottom:12px}
+.secenek{display:block;width:100%;text-align:left;margin:6px 0;padding:11px 14px;border-radius:10px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);font:inherit;cursor:pointer}
+.secenek:hover:not(:disabled){border-color:var(--ana)}
+.secenek b{color:var(--ana);margin-right:8px}
+.secenek.dogru{background:var(--yesil-acik);border-color:var(--yesil)}
+.secenek.yanlis{background:var(--kirmizi-acik);border-color:var(--kirmizi)}
+.aciklama{margin-top:12px;padding:12px 14px;border-radius:10px;background:var(--sari-acik);font-size:15px}
+.ilerleme{height:8px;background:var(--cizgi);border-radius:99px;overflow:hidden;margin:8px 0 16px}
+.ilerleme div{height:100%;background:var(--ana);transition:width .3s}
+.sonuc b{font-size:40px;color:var(--ana)}
+.liste-ad{margin:0;padding-left:20px}.liste-ad li{margin-bottom:6px}
+.iki{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.uyari{padding:10px 14px;border-radius:10px;background:var(--sari-acik);font-size:14px;margin:10px 0}
+footer{text-align:center;color:var(--soluk);font-size:13px;padding:20px}
+.gizli{display:none!important}
+@media (max-width:600px){.yuz .buyuk{font-size:26px}.fkart{height:300px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="ust"><div class="logo">👑 Prenses Ablam<small>TUS yabancı dil · YÖKDİL Sağlık · YDS hazırlık</small></div></div>
+  <nav id="menu">
+    <button data-b="ana" class="aktif">Ana sayfa</button>
+    <button data-b="kelimeler">Kelimeler</button>
+    <button data-b="kartlar">Kartlar</button>
+    <button data-b="ktest">Kelime testi</button>
+    <button data-b="baglaclar">Bağlaçlar</button>
+    <button data-b="kaliplar">Phrasal & Edat</button>
+    <button data-b="dilbilgisi">Dilbilgisi</button>
+    <button data-b="terimler">Tıbbi terimler</button>
+    <button data-b="sorular">Soru bankası</button>
+    <button data-b="ilerleme">İlerlemem</button>
+  </nav>
+</header>
+
+<main>
+<!-- ANA SAYFA -->
+<section id="ana" class="bolum aktif">
+  <h1>Hoş geldin! 👋</h1>
+  <p class="alt">Tıp öğrencileri ve hekimler için İngilizce dil sınavı hazırlığına ihtiyacın olan her şey tek yerde. İlerlemen bu tarayıcıda otomatik kaydedilir, üyelik gerekmez.</p>
+  <div class="sayilar">
+    <div class="sayi"><b>{{ sayilar.kelime }}</b><span>sık çıkan kelime</span></div>
+    <div class="sayi"><b>{{ sayilar.baglac }}</b><span>bağlaç grubu</span></div>
+    <div class="sayi"><b>{{ sayilar.phrasal }}</b><span>phrasal verb ve edat kalıbı</span></div>
+    <div class="sayi"><b>{{ sayilar.ek }}</b><span>tıbbi ön ek / kök / son ek</span></div>
+    <div class="sayi"><b>{{ sayilar.soru }}</b><span>açıklamalı soru</span></div>
+  </div>
+  <div class="iki">
+    <div class="kart">
+      <h3>🔥 Bugünkü hedefin</h3>
+      <p id="gunluk-ozet" class="alt">Yükleniyor…</p>
+      <div class="araclar"><button class="btn" data-git="kartlar">Kartlara başla</button><button class="btn ikincil" data-git="ktest">Hızlı test</button></div>
+    </div>
+    <div class="kart">
+      <h3>📌 Günün 5 kelimesi</h3>
+      <ul id="gunun-kelimeleri" class="liste-ad"></ul>
+    </div>
+  </div>
+  <h2>Sınav hakkında</h2>
+  <div class="kart"><p id="rehber-giris" style="margin-top:0"></p><div class="uyari" id="rehber-uyari"></div></div>
+  <h2>Soru tipleri ve nasıl çalışılır</h2>
+  <div class="izgara" id="soru-tipleri"></div>
+  <div class="iki">
+    <div><h2>6 haftalık çalışma planı</h2><div class="kart"><table id="plan"></table></div></div>
+    <div><h2>Sınav taktikleri</h2><div class="kart"><ul class="liste-ad" id="taktikler"></ul></div></div>
+  </div>
+</section>
+
+<!-- KELİMELER -->
+<section id="kelimeler" class="bolum">
+  <h1>Kelimeler</h1>
+  <p class="alt">Son yıllardaki YÖKDİL Sağlık / YDS sorularında ve sağlık okuma parçalarında en sık tekrar eden akademik ve tıbbi kelimeler. <span class="etiket o1">Öncelik 1</span> çok sık çıkanlar, önce bunları bitir.</p>
+  <div class="araclar">
+    <input type="search" id="k-ara" placeholder="Ara: İngilizce, Türkçe ya da eş anlamlı…">
+    <select id="k-tur"><option value="">Tüm türler</option><option>fiil</option><option>isim</option><option>sıfat</option><option>zarf</option></select>
+    <select id="k-onc"><option value="">Tüm öncelikler</option><option value="1">Öncelik 1</option><option value="2">Öncelik 2</option><option value="3">Öncelik 3</option></select>
+    <select id="k-durum"><option value="">Hepsi</option><option value="bilinmeyen">Henüz bilmediklerim</option><option value="bilinen">Bildiklerim</option><option value="zor">Zor listem</option></select>
+  </div>
+  <p id="k-sayac" class="alt"></p>
+  <div class="izgara" id="k-liste"></div>
+  <div class="ortala" style="margin-top:16px"><button class="btn ikincil" id="k-daha">Daha fazla göster</button></div>
+</section>
+
+<!-- KARTLAR -->
+<section id="kartlar" class="bolum">
+  <h1>Akıllı kartlar</h1>
+  <p class="alt">Aralıklı tekrar (Leitner) sistemi: bildiğin kart daha seyrek, bilmediğin kart daha sık gelir. Kartı çevirmek için üstüne dokun.</p>
+  <div class="araclar">
+    <select id="f-yon"><option value="en">İngilizce → Türkçe</option><option value="tr">Türkçe → İngilizce</option></select>
+    <select id="f-onc"><option value="">Tüm kelimeler</option><option value="1" selected>Öncelik 1</option><option value="2">Öncelik 1-2</option><option value="zor">Zor listem</option></select>
+  </div>
+  <div class="kutu-cubuk" id="f-kutular"></div>
+  <div id="f-alan">
+    <div class="fkart" id="fkart"><div class="fic"><div class="yuz on" id="f-on"></div><div class="yuz arka" id="f-arka"></div></div></div>
+    <div class="araclar" style="justify-content:center">
+      <button class="btn kirmizi" data-f="0">Bilmiyorum</button>
+      <button class="btn sari" data-f="1">Zor</button>
+      <button class="btn yesil" data-f="2">Biliyorum</button>
+    </div>
+    <p class="ortala alt" id="f-durum"></p>
+  </div>
+  <div id="f-bitti" class="kart ortala gizli"><h3>🎉 Bugünlük tüm kartlar bitti!</h3><p class="alt">Yeni kartlara devam etmek ister misin?</p><button class="btn" id="f-yeni">20 yeni kart getir</button></div>
+</section>
+
+<!-- KELİME TESTİ -->
+<section id="ktest" class="bolum">
+  <h1>Kelime testi</h1>
+  <p class="alt">Her turda 10 soru. Yanlış yaptığın kelimeler otomatik olarak "Zor listem"e eklenir.</p>
+  <div class="araclar">
+    <select id="t-mod">
+      <option value="bosluk">Boşluk doldurma (sınav tipi)</option>
+      <option value="entr">İngilizce → Türkçe</option>
+      <option value="tren">Türkçe → İngilizce</option>
+      <option value="es">Eş anlamlısını bul</option>
+    </select>
+    <select id="t-onc"><option value="1">Öncelik 1</option><option value="2">Öncelik 1-2</option><option value="">Tüm kelimeler</option><option value="zor">Zor listem</option></select>
+    <button class="btn" id="t-basla">Teste başla</button>
+  </div>
+  <div id="t-alan"></div>
+</section>
+
+<!-- BAĞLAÇLAR -->
+<section id="baglaclar" class="bolum">
+  <h1>Bağlaçlar</h1>
+  <p class="alt">YÖKDİL'de en çok puan getiren konu. Cümle tamamlama, çeviri ve paragraf sorularının çoğu bağlaç bilgisiyle çözülür. "Yapı" sütununa dikkat: bazıları cümle, bazıları isim alır.</p>
+  <div class="araclar"><input type="search" id="b-ara" placeholder="Bağlaç ara…"><select id="b-grup"><option value="">Tüm gruplar</option></select><button class="btn" id="b-test">Bağlaç testi çöz</button></div>
+  <div id="b-test-alan"></div>
+  <div class="tablo-kap"><table><thead><tr><th>Bağlaç</th><th>Anlam</th><th>Grup</th><th>Yapı</th><th>Örnek</th></tr></thead><tbody id="b-liste"></tbody></table></div>
+</section>
+
+<!-- KALIPLAR -->
+<section id="kaliplar" class="bolum">
+  <h1>Phrasal verb ve edat kalıpları</h1>
+  <p class="alt">Kelime sorularında ve cloze testlerde boşluk genellikle bir edatı ya da phrasal verb'ü sorar.</p>
+  <div class="araclar"><input type="search" id="p-ara" placeholder="Ara…"></div>
+  <h2>Phrasal verb'ler</h2>
+  <div class="tablo-kap"><table><thead><tr><th>Phrasal verb</th><th>Anlam</th><th>Örnek</th></tr></thead><tbody id="p-liste"></tbody></table></div>
+  <h2>Edat kalıpları</h2>
+  <div class="tablo-kap"><table><thead><tr><th>Kalıp</th><th>Anlam</th><th>Örnek</th></tr></thead><tbody id="e-liste"></tbody></table></div>
+</section>
+
+<!-- DİLBİLGİSİ -->
+<section id="dilbilgisi" class="bolum">
+  <h1>Dilbilgisi özetleri</h1>
+  <p class="alt">Sınavda soru gelen konuların kısa ve net özeti. Her başlığın altında soru çözerken işine yarayacak bir ipucu var.</p>
+  <div id="d-liste"></div>
+</section>
+
+<!-- TERİMLER -->
+<section id="terimler" class="bolum">
+  <h1>Tıbbi terimler: ön ekler, kökler, son ekler</h1>
+  <p class="alt">Okuma parçasında bilmediğin bir tıbbi kelimeyi parçalarına ayırarak anlamını tahmin edebilirsin: <b>hepat</b> + <b>-itis</b> = karaciğer iltihabı.</p>
+  <div class="araclar"><input type="search" id="t-ara" placeholder="Ek ara…"><select id="t-tur"><option value="">Hepsi</option><option>ön ek</option><option>kök</option><option>son ek</option></select></div>
+  <div class="tablo-kap"><table><thead><tr><th>Ek</th><th>Tür</th><th>Anlam</th><th>Örnekler</th></tr></thead><tbody id="t-liste"></tbody></table></div>
+</section>
+
+<!-- SORU BANKASI -->
+<section id="sorular" class="bolum">
+  <h1>Soru bankası</h1>
+  <p class="alt">Sınav formatında özgün sorular. Her cevaptan sonra neden doğru/yanlış olduğunu gösteren açıklama gelir.</p>
+  <div class="araclar"><select id="s-tip"><option value="">Tüm soru tipleri (karışık deneme)</option></select><button class="btn" id="s-basla">Başla</button></div>
+  <div id="s-alan"></div>
+</section>
+
+<!-- İLERLEME -->
+<section id="ilerleme" class="bolum">
+  <h1>İlerlemem</h1>
+  <div class="sayilar" id="i-sayilar"></div>
+  <h2>Kart kutuları</h2>
+  <div class="kart"><div id="i-kutular"></div><p class="alt" style="margin:8px 0 0">Kutu 1: yeni/bilinmeyen → Kutu 5: kalıcı öğrenilmiş. Kartlar kutu numarası arttıkça daha seyrek gelir (1, 2, 4, 8, 16 gün).</p></div>
+  <h2>Son testler</h2>
+  <div class="tablo-kap"><table><thead><tr><th>Tarih</th><th>Test</th><th>Sonuç</th></tr></thead><tbody id="i-gecmis"></tbody></table></div>
+  <h2>Yedekleme</h2>
+  <div class="kart">
+    <p class="alt" style="margin-top:0">İlerlemen sadece bu tarayıcıda saklanır. Başka cihaza taşımak için yedek al ve orada yükle.</p>
+    <div class="araclar"><button class="btn" id="i-indir">Yedeği indir</button><label class="btn ikincil">Yedek yükle<input type="file" id="i-yukle" accept="application/json" hidden></label><button class="btn kirmizi" id="i-sifirla">İlerlemeyi sıfırla</button></div>
+  </div>
+</section>
+</main>
+<footer>👑 Prenses Ablam · Tüm tıp öğrencileri için ücretsiz · Başarılar!</footer>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const karistir = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const bugun = () => Math.floor(Date.now() / 86400000);
+const HARF = "ABCDE";
+
+// ---------- Kalıcı durum ----------
+const ANAHTAR = "prensesAblam.v1";
+let D = { kartlar: {}, bilinen: {}, zor: {}, gecmis: [], gunluk: {} };
+try { Object.assign(D, JSON.parse(localStorage.getItem(ANAHTAR)) || {}); } catch (e) {}
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify(D)); } catch (e) {} };
+function gunlukSay(n = 1) { const g = bugun(); D.gunluk[g] = (D.gunluk[g] || 0) + n; kaydet(); }
+
+let V = null; // sunucudan gelen veri
+
+// ---------- Menü ----------
+function git(b) {
+  $$("#menu button").forEach(x => x.classList.toggle("aktif", x.dataset.b === b));
+  $$(".bolum").forEach(x => x.classList.toggle("aktif", x.id === b));
+  history.replaceState(null, "", "#" + b);
+  if (b === "kartlar") kartGoster();
+  if (b === "ilerleme") ilerlemeCiz();
+  if (b === "ana") anaCiz();
+  window.scrollTo({ top: 0 });
+}
+$("#menu").addEventListener("click", e => { if (e.target.dataset.b) git(e.target.dataset.b); });
+document.addEventListener("click", e => { const g = e.target.closest("[data-git]"); if (g) git(g.dataset.git); });
+
+function seslendir(metin) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(metin); u.lang = "en-GB"; u.rate = .9; speechSynthesis.speak(u);
+}
+
+// ---------- Ana sayfa ----------
+function anaCiz() {
+  const r = V.rehber;
+  $("#rehber-giris").textContent = r.giris;
+  $("#rehber-uyari").textContent = "⚠️ " + r.uyari;
+  $("#soru-tipleri").innerHTML = r.soru_tipleri.map(([a, b]) => `<div class="kart"><h3>${esc(a)}</h3><div style="font-size:14px">${esc(b)}</div></div>`).join("");
+  $("#plan").innerHTML = r.plan.map(([a, b]) => `<tr><td class="b">${esc(a)}</td><td>${esc(b)}</td></tr>`).join("");
+  $("#taktikler").innerHTML = r.taktikler.map(t => `<li>${esc(t)}</li>`).join("");
+  const bilinen = Object.keys(D.bilinen).length, vade = vadesiGelenler().length;
+  $("#gunluk-ozet").innerHTML = `Bugün <b>${D.gunluk[bugun()] || 0}</b> kart/soru çalıştın. Tekrar zamanı gelen <b>${vade}</b> kart var. Toplam <b>${bilinen}</b> / ${V.kelimeler.length} kelimeyi biliyorsun.`;
+  // günün kelimeleri: tarihe göre sabit seçim, öncelik 1'den
+  const havuz = V.kelimeler.filter(k => k.oncelik === 1);
+  const g = bugun(), sec = [];
+  for (let i = 0; i < 5; i++) sec.push(havuz[(g * 7 + i * 31) % havuz.length]);
+  $("#gunun-kelimeleri").innerHTML = sec.map(k => `<li><b>${esc(k.en)}</b> (${esc(k.tur)}) – ${esc(k.tr)}<br><i style="color:var(--soluk);font-size:14px">${esc(k.ornek)}</i></li>`).join("");
+}
+
+// ---------- Kelimeler ----------
+let kGoster = 60;
+function kFiltre() {
+  const q = $("#k-ara").value.trim().toLocaleLowerCase("tr"), tur = $("#k-tur").value, onc = $("#k-onc").value, dur = $("#k-durum").value;
+  return V.kelimeler.filter(k =>
+    (!q || (k.en + " " + k.tr + " " + k.es).toLocaleLowerCase("tr").includes(q)) &&
+    (!tur || k.tur === tur) && (!onc || String(k.oncelik) === onc) &&
+    (!dur || (dur === "bilinen" ? D.bilinen[k.id] : dur === "zor" ? D.zor[k.id] : !D.bilinen[k.id])));
+}
+function kelimeCiz() {
+  const l = kFiltre();
+  $("#k-sayac").textContent = `${l.length} kelime gösteriliyor` + (l.length > kGoster ? ` (ilk ${kGoster})` : "");
+  $("#k-liste").innerHTML = l.slice(0, kGoster).map(k => `
+    <div class="kart kelime ${D.bilinen[k.id] ? "bilinen" : ""}" data-id="${k.id}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:start">
+        <span class="en">${esc(k.en)}</span>
+        <span><span class="etiket">${esc(k.tur)}</span> <span class="etiket o${k.oncelik}">Ö${k.oncelik}</span></span>
+      </div>
+      <div class="tr">${esc(k.tr)}</div>
+      <div class="ornek">${esc(k.ornek)}</div>
+      ${k.es ? `<div class="es"><b>Eş anlamlı:</b> ${esc(k.es)}</div>` : ""}
+      <div class="alt-satir">
+        <button class="ses" data-ses="${esc(k.en)}" title="Dinle">🔊</button>
+        <button class="btn kucuk ${D.bilinen[k.id] ? "ikincil" : "yesil"}" data-bil="${k.id}">${D.bilinen[k.id] ? "Bilmiyorum say" : "Biliyorum ✓"}</button>
+        <button class="btn kucuk ikincil" data-zor="${k.id}">${D.zor[k.id] ? "Zor listesinden çıkar" : "Zor listeme ekle"}</button>
+      </div>
+    </div>`).join("");
+  $("#k-daha").classList.toggle("gizli", l.length <= kGoster);
+}
+["#k-ara", "#k-tur", "#k-onc", "#k-durum"].forEach(s => $(s).addEventListener("input", () => { kGoster = 60; kelimeCiz(); }));
+$("#k-daha").onclick = () => { kGoster += 60; kelimeCiz(); };
+$("#k-liste").addEventListener("click", e => {
+  const t = e.target;
+  if (t.dataset.ses) seslendir(t.dataset.ses);
+  if (t.dataset.bil) { const id = t.dataset.bil; if (D.bilinen[id]) delete D.bilinen[id]; else { D.bilinen[id] = 1; delete D.zor[id]; } kaydet(); kelimeCiz(); }
+  if (t.dataset.zor) { const id = t.dataset.zor; if (D.zor[id]) delete D.zor[id]; else D.zor[id] = 1; kaydet(); kelimeCiz(); }
+});
+
+// ---------- Kartlar (Leitner) ----------
+const ARALIK = [0, 1, 2, 4, 8, 16];
+let fSira = [], fAktif = null, fYeniLimit = 20;
+function fHavuz() {
+  const o = $("#f-onc").value;
+  return V.kelimeler.filter(k => o === "zor" ? D.zor[k.id] : !o || k.oncelik <= +o);
+}
+function vadesiGelenler() {
+  const g = bugun();
+  return V.kelimeler.filter(k => D.kartlar[k.id] && D.kartlar[k.id].v <= g);
+}
+function kartSirasiKur() {
+  const g = bugun(), havuz = fHavuz();
+  const vade = havuz.filter(k => D.kartlar[k.id] && D.kartlar[k.id].v <= g);
+  const yeni = havuz.filter(k => !D.kartlar[k.id] && !D.bilinen[k.id]).slice(0, fYeniLimit);
+  fSira = karistir(vade).concat(yeni);
+}
+function kutularCiz(hedef) {
+  const say = [0, 0, 0, 0, 0, 0];
+  Object.values(D.kartlar).forEach(c => say[c.k]++);
+  $(hedef).innerHTML = [1, 2, 3, 4, 5].map(i => `<span>Kutu ${i}: <b>${say[i]}</b></span>`).join("");
+}
+function kartGoster() {
+  if (!V) return;
+  if (!fSira.length) kartSirasiKur();
+  kutularCiz("#f-kutular");
+  fAktif = fSira[0];
+  $("#f-alan").classList.toggle("gizli", !fAktif);
+  $("#f-bitti").classList.toggle("gizli", !!fAktif);
+  if (!fAktif) return;
+  const k = fAktif, yon = $("#f-yon").value;
+  $("#fkart").classList.remove("dondu");
+  const enYuz = `<div class="buyuk">${esc(k.en)}</div><div class="etiket" style="margin-top:8px">${esc(k.tur)}</div><button class="ses" style="margin-top:12px" data-ses="${esc(k.en)}">🔊 Dinle</button>`;
+  const trYuz = `<div class="orta">${esc(k.tr)}</div><div class="ornek">${esc(k.ornek)}</div>${k.es ? `<div style="margin-top:8px;font-size:14px"><b>Eş anlamlı:</b> ${esc(k.es)}</div>` : ""}`;
+  setTimeout(() => {
+    $("#f-on").innerHTML = yon === "en" ? enYuz : `<div class="orta">${esc(k.tr)}</div><div class="etiket" style="margin-top:8px">${esc(k.tur)}</div>`;
+    $("#f-arka").innerHTML = yon === "en" ? trYuz : `<div class="buyuk">${esc(k.en)}</div><div class="ornek">${esc(k.ornek)}</div><button class="ses" style="margin-top:12px" data-ses="${esc(k.en)}">🔊 Dinle</button>`;
+  }, 150);
+  const c = D.kartlar[k.id];
+  $("#f-durum").textContent = `Sırada ${fSira.length} kart · ${c ? "Kutu " + c.k : "Yeni kart"}`;
+}
+$("#fkart").addEventListener("click", e => {
+  if (e.target.dataset.ses) { e.stopPropagation(); seslendir(e.target.dataset.ses); return; }
+  $("#fkart").classList.toggle("dondu");
+});
+$$("[data-f]").forEach(b => b.onclick = () => {
+  if (!fAktif) return;
+  const n = +b.dataset.f, id = fAktif.id, c = D.kartlar[id] || { k: 1, v: 0 };
+  if (n === 0) { c.k = 1; D.zor[id] = 1; delete D.bilinen[id]; }
+  else if (n === 1) { c.k = Math.max(1, c.k); }
+  else { c.k = Math.min(5, c.k + 1); if (c.k >= 4) D.bilinen[id] = 1; }
+  c.v = bugun() + (n === 2 ? ARALIK[c.k] : n === 1 ? 1 : 0);
+  D.kartlar[id] = c;
+  fSira.shift();
+  if (c.v <= bugun()) fSira.splice(Math.min(fSira.length, 4), 0, fAktif); // bilinmeyen kart birkaç kart sonra tekrar gelir
+  gunlukSay(); kaydet(); kartGoster();
+});
+["#f-yon", "#f-onc"].forEach(s => $(s).addEventListener("input", () => { fSira = []; kartGoster(); }));
+$("#f-yeni").onclick = () => { fYeniLimit += 20; fSira = []; kartGoster(); };
+document.addEventListener("keydown", e => {
+  if (!$("#kartlar").classList.contains("aktif") || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (e.key === " ") { e.preventDefault(); $("#fkart").classList.toggle("dondu"); }
+  if (e.key === "1" || e.key === "2" || e.key === "3") $(`[data-f="${+e.key - 1}"]`).click();
+});
+
+// ---------- Genel test motoru ----------
+// sorular: [{metin?, govde, secenekler, cevap, aciklama, kelimeId?}]
+function testCalistir(alan, sorular, ad, bitince) {
+  let i = 0, dogru = 0;
+  const yanlislar = [];
+  function ciz() {
+    if (i >= sorular.length) {
+      const yuzde = Math.round(100 * dogru / sorular.length);
+      D.gecmis.unshift({ t: Date.now(), ad, d: dogru, n: sorular.length }); D.gecmis = D.gecmis.slice(0, 50); kaydet();
+      $(alan).innerHTML = `<div class="kart ortala sonuc"><h3>Test bitti</h3><b>${dogru} / ${sorular.length}</b><p>%${yuzde} başarı ${yuzde >= 80 ? "🎉 Harika!" : yuzde >= 50 ? "👍 İyi gidiyorsun" : "💪 Tekrar etmeye devam"}</p>
+        ${yanlislar.length ? `<div style="text-align:left"><h3>Yanlış yaptıkların</h3><ul class="liste-ad">${yanlislar.map(y => `<li>${y}</li>`).join("")}</ul></div>` : ""}
+        <button class="btn tekrar-btn">Yeni tur</button></div>`;
+      $(alan + " .tekrar-btn").onclick = bitince;
+      return;
+    }
+    const s = sorular[i];
+    $(alan).innerHTML = `<div class="kart">
+      <div style="display:flex;justify-content:space-between;color:var(--soluk);font-size:14px"><span>${esc(s.tip || ad)}</span><span>Soru ${i + 1} / ${sorular.length} · Doğru: ${dogru}</span></div>
+      <div class="ilerleme"><div style="width:${100 * i / sorular.length}%"></div></div>
+      ${s.metin ? `<div class="soru-metin">${esc(s.metin)}</div>` : ""}
+      <div class="soru-govde">${esc(s.govde)}</div>
+      <div>${s.secenekler.map((x, j) => `<button class="secenek" data-j="${j}"><b>${HARF[j]})</b>${esc(x)}</button>`).join("")}</div>
+      <div class="aciklama-yer"></div></div>`;
+    $$(alan + " .secenek").forEach(b => b.onclick = () => {
+      const j = +b.dataset.j;
+      $$(alan + " .secenek").forEach(x => { x.disabled = true; if (+x.dataset.j === s.cevap) x.classList.add("dogru"); });
+      if (j === s.cevap) dogru++;
+      else { b.classList.add("yanlis"); yanlislar.push(esc(s.ozet || s.govde.slice(0, 90))); if (s.kelimeId) { D.zor[s.kelimeId] = 1; delete D.bilinen[s.kelimeId]; } }
+      gunlukSay();
+      $(alan + " .aciklama-yer").innerHTML = `<div class="aciklama">${j === s.cevap ? "✅ Doğru! " : `❌ Doğru cevap: <b>${HARF[s.cevap]}</b>. `}${esc(s.aciklama || "")}</div>
+        <div class="araclar" style="margin-top:12px"><button class="btn sonraki">${i + 1 < sorular.length ? "Sonraki soru →" : "Sonucu gör"}</button></div>`;
+      const sn = $(alan + " .sonraki"); sn.onclick = () => { i++; ciz(); }; sn.focus();
+    });
+  }
+  ciz();
+}
+
+// ---------- Kelime testi ----------
+function boslukluCumle(k) {
+  const kelimeler = k.en.split(" ");
+  const ilk = kelimeler[0].replace(/e$/, "");
+  const desen = new RegExp("\\b" + ilk.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[a-z]*" + (kelimeler.length > 1 ? "\\s+" + kelimeler.slice(1).join("\\s+") : "") + "\\b", "i");
+  return desen.test(k.ornek) ? k.ornek.replace(desen, "----") : null;
+}
+function kelimeTestiKur() {
+  const mod = $("#t-mod").value, o = $("#t-onc").value;
+  let havuz = V.kelimeler.filter(k => o === "zor" ? D.zor[k.id] : !o || k.oncelik <= +o);
+  if (mod === "bosluk") havuz = havuz.filter(boslukluCumle);
+  if (mod === "es") havuz = havuz.filter(k => k.es);
+  if (havuz.length < 4) { $("#t-alan").innerHTML = `<div class="kart">Bu seçimde yeterli kelime yok. ${o === "zor" ? "Zor listen boş ya da çok kısa — önce kart çalış ya da testlerde yanlış yap 🙂" : ""}</div>`; return; }
+  const sorular = karistir(havuz).slice(0, 10).map(k => {
+    const ayni = V.kelimeler.filter(x => x.id !== k.id && x.tur === k.tur && x.en !== k.en);
+    const celdiriciler = karistir(ayni).slice(0, 4);
+    let govde, dogruMetin, yanlisMetin, aciklama = `${k.en} (${k.tur}) = ${k.tr}. ${k.ornek}`;
+    if (mod === "entr") { govde = `"${k.en}" kelimesinin anlamı nedir?`; dogruMetin = k.tr; yanlisMetin = celdiriciler.map(x => x.tr); }
+    else if (mod === "tren") { govde = `"${k.tr}" anlamına gelen kelime hangisidir?`; dogruMetin = k.en; yanlisMetin = celdiriciler.map(x => x.en); }
+    else if (mod === "es") {
+      const es = k.es.split(",")[0].trim();
+      govde = `"${k.en}" kelimesine anlamca en yakın olan hangisidir?`; dogruMetin = es;
+      const yasak = new Set(k.es.split(",").map(x => x.trim()).concat(k.en));
+      yanlisMetin = karistir(ayni.filter(x => !yasak.has(x.en) && !(x.es || "").split(",").map(y => y.trim()).includes(k.en))).slice(0, 4).map(x => x.en);
+    } else { govde = boslukluCumle(k); dogruMetin = k.en; yanlisMetin = celdiriciler.map(x => x.en); aciklama += " (Seçeneklerde kelimenin yalın hali verilmiştir.)"; }
+    const sec = karistir([dogruMetin, ...yanlisMetin.slice(0, 4)]);
+    return { govde, secenekler: sec, cevap: sec.indexOf(dogruMetin), aciklama, kelimeId: k.id, ozet: `${k.en} = ${k.tr}` };
+  });
+  testCalistir("#t-alan", sorular, "Kelime testi", kelimeTestiKur);
+}
+$("#t-basla").onclick = kelimeTestiKur;
+
+// ---------- Bağlaçlar ----------
+function baglacCiz() {
+  const q = $("#b-ara").value.trim().toLocaleLowerCase("tr"), g = $("#b-grup").value;
+  $("#b-liste").innerHTML = V.baglaclar.filter(b => (!q || (b.baglac + b.tr + b.ornek).toLocaleLowerCase("tr").includes(q)) && (!g || b.grup === g))
+    .map(b => `<tr><td class="b">${esc(b.baglac)}</td><td>${esc(b.tr)}</td><td><span class="etiket">${esc(b.grup)}</span></td><td>${esc(b.yapi)}</td><td><i>${esc(b.ornek)}</i></td></tr>`).join("");
+}
+$("#b-ara").oninput = baglacCiz; $("#b-grup").oninput = baglacCiz;
+function baglacTestiKur() {
+  // Örnek cümledeki bağlaç ifadesinin ilk alternatifini boşluğa çevir
+  const uygun = V.baglaclar.map(b => {
+    const adaylar = b.baglac.split("/").map(x => x.trim().split("(")[0].trim()).filter(x => !x.includes("..."));
+    for (const a of adaylar) {
+      const re = new RegExp("(^|[^A-Za-z])(" + a.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")(?![A-Za-z])", "i");
+      if (re.test(b.ornek)) return { b, a, cumle: b.ornek.replace(re, "$1----") };
+    }
+    return null;
+  }).filter(Boolean);
+  const sorular = karistir(uygun).slice(0, 10).map(({ b, a, cumle }) => {
+    const digerleri = karistir(V.baglaclar.filter(x => x.grup.split(" ")[0] !== b.grup.split(" ")[0]))
+      .map(x => x.baglac.split("/")[0].trim()).filter(x => !x.includes("...")).slice(0, 4);
+    const dogru = a.toLowerCase();
+    const sec = karistir([dogru, ...digerleri.map(x => x.toLowerCase())]);
+    return { govde: cumle, secenekler: sec, cevap: sec.indexOf(dogru), aciklama: `${b.baglac} = ${b.tr} (${b.grup}). Yapı: ${b.yapi}`, ozet: `${b.baglac} = ${b.tr}` };
+  });
+  testCalistir("#b-test-alan", sorular, "Bağlaç testi", baglacTestiKur);
+  $("#b-test-alan").scrollIntoView({ behavior: "smooth" });
+}
+$("#b-test").onclick = baglacTestiKur;
+
+// ---------- Kalıplar ----------
+function kalipCiz() {
+  const q = $("#p-ara").value.trim().toLocaleLowerCase("tr");
+  const f = x => !q || (x.en + x.tr + x.ornek).toLocaleLowerCase("tr").includes(q);
+  const sat = x => `<tr><td class="b">${esc(x.en)}</td><td>${esc(x.tr)}</td><td><i>${esc(x.ornek)}</i></td></tr>`;
+  $("#p-liste").innerHTML = V.phrasal.filter(f).map(sat).join("");
+  $("#e-liste").innerHTML = V.edatlar.filter(f).map(sat).join("");
+}
+$("#p-ara").oninput = kalipCiz;
+
+// ---------- Terimler ----------
+function terimCiz() {
+  const q = $("#t-ara").value.trim().toLocaleLowerCase("tr"), t = $("#t-tur").value;
+  $("#t-liste").innerHTML = V.ekler.filter(e => (!q || (e.ek + e.anlam + e.ornek).toLocaleLowerCase("tr").includes(q)) && (!t || e.tur === t))
+    .map(e => `<tr><td class="b">${esc(e.ek)}</td><td><span class="etiket">${esc(e.tur)}</span></td><td>${esc(e.anlam)}</td><td><i>${esc(e.ornek)}</i></td></tr>`).join("");
+}
+$("#t-ara").oninput = terimCiz; $("#t-tur").oninput = terimCiz;
+
+// ---------- Soru bankası ----------
+function soruBaslat() {
+  const tip = $("#s-tip").value;
+  const l = karistir(V.sorular.filter(s => !tip || s.tip === tip)).slice(0, tip ? 50 : 20)
+    .map(s => {
+      // Seçenek sırası her seferinde karıştırılır (I-V sıralı sorular hariç)
+      const sirali = s.secenekler.every((x, j) => x === ["I", "II", "III", "IV", "V"][j]);
+      const sira = sirali ? [0, 1, 2, 3, 4] : karistir([0, 1, 2, 3, 4]);
+      return { tip: s.tip, metin: s.metin, govde: s.soru, secenekler: sira.map(j => s.secenekler[j]), cevap: sira.indexOf(s.cevap),
+               aciklama: s.aciklama, ozet: `[${s.tip}] ${s.soru.slice(0, 80)}` };
+    });
+  testCalistir("#s-alan", l, tip || "Karışık deneme", soruBaslat);
+}
+$("#s-basla").onclick = soruBaslat;
+
+// ---------- İlerleme ----------
+function ilerlemeCiz() {
+  const bilinen = Object.keys(D.bilinen).length, zor = Object.keys(D.zor).length;
+  const gunler = Object.keys(D.gunluk).map(Number).sort((a, b) => b - a);
+  let seri = 0; for (let g = bugun(); D.gunluk[g]; g--) seri++;
+  const toplamTest = D.gecmis.reduce((a, x) => a + x.n, 0), toplamDogru = D.gecmis.reduce((a, x) => a + x.d, 0);
+  $("#i-sayilar").innerHTML = `
+    <div class="sayi"><b>${bilinen}</b><span>/ ${V.kelimeler.length} bilinen kelime</span></div>
+    <div class="sayi"><b>%${Math.round(100 * bilinen / V.kelimeler.length)}</b><span>kelime ilerlemesi</span></div>
+    <div class="sayi"><b>${zor}</b><span>zor listemde</span></div>
+    <div class="sayi"><b>${seri} 🔥</b><span>gün üst üste çalışma</span></div>
+    <div class="sayi"><b>${toplamTest ? "%" + Math.round(100 * toplamDogru / toplamTest) : "–"}</b><span>testlerde başarı</span></div>
+    <div class="sayi"><b>${gunler.length}</b><span>çalışılan gün</span></div>`;
+  kutularCiz("#i-kutular");
+  $("#i-gecmis").innerHTML = D.gecmis.length ? D.gecmis.slice(0, 20).map(x => `<tr><td>${new Date(x.t).toLocaleString("tr-TR")}</td><td>${esc(x.ad)}</td><td>${x.d} / ${x.n}</td></tr>`).join("")
+    : `<tr><td colspan="3">Henüz test çözmedin.</td></tr>`;
+}
+$("#i-indir").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: "application/json" }));
+  a.download = "prenses-ablam-yedek.json"; a.click();
+};
+$("#i-yukle").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => { try { const y = JSON.parse(t); if (typeof y !== "object" || !y.kartlar) throw 0; D = Object.assign({ kartlar: {}, bilinen: {}, zor: {}, gecmis: [], gunluk: {} }, y); kaydet(); ilerlemeCiz(); alert("Yedek yüklendi."); } catch (x) { alert("Geçersiz yedek dosyası."); } });
+};
+$("#i-sifirla").onclick = () => { if (confirm("Tüm ilerlemen silinecek. Emin misin?")) { D = { kartlar: {}, bilinen: {}, zor: {}, gecmis: [], gunluk: {} }; kaydet(); fSira = []; ilerlemeCiz(); } };
+
+// ---------- Başlat ----------
+fetch("api/veri").then(r => r.json()).then(v => {
+  V = v;
+  [...new Set(V.baglaclar.map(b => b.grup))].forEach(g => $("#b-grup").insertAdjacentHTML("beforeend", `<option>${esc(g)}</option>`));
+  [...new Set(V.sorular.map(s => s.tip))].forEach(t => $("#s-tip").insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
+  $("#d-liste").innerHTML = V.dilbilgisi.map((d, i) => `<details ${i === 0 ? "open" : ""}><summary>${esc(d.baslik)}</summary><ul>${d.ozet.map(x => `<li>${esc(x)}</li>`).join("")}</ul><div class="ipucu">💡 ${esc(d.ipucu)}</div></details>`).join("");
+  kelimeCiz(); baglacCiz(); kalipCiz(); terimCiz();
+  const h = location.hash.slice(1);
+  const hedef = h && document.getElementById(h);
+  git(hedef && hedef.classList.contains("bolum") ? h : "ana");
+}).catch(hata => { console.error(hata); $("main").insertAdjacentHTML("afterbegin", `<div class="uyari">Veriler yüklenemedi. Sayfayı yenilemeyi dene.</div>`); });
+</script>
+</body>
+</html>
