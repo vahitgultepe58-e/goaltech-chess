@@ -580,7 +580,7 @@ $("#i-yukle").onchange = e => {
 $("#i-sifirla").onclick = () => { if (confirm("Tüm ilerlemen silinecek. Emin misin?")) { D = { kartlar: {}, bilinen: {}, zor: {}, gecmis: [], gunluk: {} }; kaydet(); fSira = []; ilerlemeCiz(); } };
 
 // ---------- Başlat ----------
-fetch("api/veri").then(r => r.json()).then(v => {
+fetch("{{ url_for('api_veri') }}").then(r => r.json()).then(v => {
   V = v;
   [...new Set(V.baglaclar.map(b => b.grup))].forEach(g => $("#b-grup").insertAdjacentHTML("beforeend", `<option>${esc(g)}</option>`));
   [...new Set(V.sorular.map(s => s.tip))].forEach(t => $("#s-tip").insertAdjacentHTML("beforeend", `<option>${esc(t)}</option>`));
